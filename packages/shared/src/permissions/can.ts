@@ -87,11 +87,6 @@ function isDeniedBySystemRules(
     return true;
   }
 
-  // Faculty role cannot be self-selected (role:grant isSelf + FACULTY)
-  if (action === Actions.ROLE_GRANT && resource?.isSelf === true && resource?.role === GlobalRole.FACULTY) {
-    return true;
-  }
-
   // Organizer cannot approve their own event (Owner who is not Admin)
   if (
     (action === Actions.EVENT_APPROVE || action === Actions.EVENT_REJECT) &&

@@ -568,26 +568,6 @@ describe('System rules', () => {
     it('coordinator IS allowed registration:list', () =>
       expect(allowed(student, Actions.REGISTRATION_LIST, asCoordinator)).toBe(true));
   });
-
-  describe('Faculty role self-grant denial', () => {
-    it('Admin cannot self-grant Faculty (system rule blocks)', () => {
-      expect(
-        denied(admin, Actions.ROLE_GRANT, {
-          role: GlobalRole.FACULTY,
-          isSelf: true,
-        }),
-      ).toBe(true);
-    });
-
-    it('Admin can grant Faculty to someone else', () => {
-      expect(
-        allowed(admin, Actions.ROLE_GRANT, {
-          role: GlobalRole.FACULTY,
-          isSelf: false,
-        }),
-      ).toBe(true);
-    });
-  });
 });
 
 // ===========================================================================
