@@ -29,7 +29,7 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - Write `can.test.ts` covering every item in Design §13.1
   - _Design §7.2 to §7.6, §13.1_
 
-- [~] 4. Checkpoint — shared package
+- [-] 4. Checkpoint — shared package
   - Run the shared unit tests and make sure they pass
   - Commit: "Phase 1: monorepo setup and shared package"
 
