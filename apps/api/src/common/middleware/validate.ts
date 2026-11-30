@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodSchema } from 'zod';
-import { BadRequest } from '../errors.js';
+import { BadRequest } from '../errors';
 
 /**
  * Validates req.body against the given Zod schema.

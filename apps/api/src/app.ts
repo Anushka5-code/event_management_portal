@@ -3,11 +3,11 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { pinoHttp } from 'pino-http';
-import { env } from './config/env.js';
-import logger from './common/logger.js';
-import { NotFound } from './common/errors.js';
-import { errorHandler } from './common/middleware/errorHandler.js';
-import { authRateLimiter } from './common/middleware/rateLimit.js';
+import { env } from './config/env';
+import logger from './common/logger';
+import { NotFound } from './common/errors';
+import { errorHandler } from './common/middleware/errorHandler';
+import { authRateLimiter } from './common/middleware/rateLimit';
 
 const app = express();
 
@@ -36,9 +36,9 @@ app.use(pinoHttp({ logger }));
 //    Placeholder imports are commented out until each module is implemented.
 //    Uncomment and wire in modules as they are added.
 
-// import { authRouter } from './modules/auth/auth.routes.js';
-// import { meRouter } from './modules/users/me.routes.js';
-// import { adminRouter } from './modules/admin/admin.routes.js';
+// import { authRouter } from './modules/auth/auth.routes';
+// import { meRouter } from './modules/users/me.routes';
+// import { adminRouter } from './modules/admin/admin.routes';
 
 // app.use('/auth', authRateLimiter, authRouter);
 // app.use('/me', meRouter);

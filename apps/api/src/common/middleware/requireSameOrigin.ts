@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import { env } from '../../config/env.js';
-import { Forbidden } from '../errors.js';
+import { env } from '../../config/env';
+import { Forbidden } from '../errors';
 
 /**
  * Ensures the request Origin matches the configured FRONTEND_URL.

@@ -63,7 +63,7 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - Validation errors return 400 `{ error, code, details }`
   - _Design §9_
 
-- [-] 9. Checkpoint — API boots
+- [x] 9. Checkpoint — API boots
   - Start the API against Docker PostgreSQL; check that a bad env exits and an unknown route returns 404 JSON
   - Commit: "Phase 1: API foundation"
 

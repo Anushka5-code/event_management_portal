@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { Forbidden } from '../errors.js';
+import { Forbidden } from '../errors';
 
 /**
  * Requires the authenticated user to have the ADMIN global role.

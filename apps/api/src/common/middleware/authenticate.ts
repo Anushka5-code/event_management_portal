@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { verifyAccessToken } from '../jwt.js';
-import { prisma } from '../prisma.js';
-import { Unauthorized } from '../errors.js';
+import { verifyAccessToken } from '../jwt';
+import { prisma } from '../prisma';
+import { Unauthorized } from '../errors';
 
 export async function authenticate(req: Request, _res: Response, next: NextFunction): Promise<void> {
   try {

@@ -1,9 +1,9 @@
 // env is imported first so the process exits immediately on bad config,
 // before the HTTP server binds to its port.
-import { env } from './config/env.js';
-import app from './app.js';
-import logger from './common/logger.js';
-import { initDummyHash } from './common/password.js';
+import { env } from './config/env';
+import app from './app';
+import logger from './common/logger';
+import { initDummyHash } from './common/password';
 
 const PORT = env.PORT;
 

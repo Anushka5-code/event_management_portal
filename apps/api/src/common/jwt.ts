@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
-import { env } from '../config/env.js';
-import { Unauthorized } from './errors.js';
+import { env } from '../config/env';
+import { Unauthorized } from './errors';
 
 export interface AccessTokenPayload {
   sub: string; // user id

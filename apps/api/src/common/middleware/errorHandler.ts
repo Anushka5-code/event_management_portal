@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import { AppError, BadRequest } from '../errors.js';
-import logger from '../logger.js';
+import { AppError, BadRequest } from '../errors';
+import logger from '../logger';
 
 /**
  * Global error-handling middleware.
