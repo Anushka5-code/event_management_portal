@@ -10,14 +10,8 @@
     "declarationMap": true,
     "sourceMap": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "paths": {
-      "@college-portal/shared": ["../../packages/shared/src/index.ts"]
-    }
+    "forceConsistentCasingInFileNames": true
   },
-  "references": [
-    { "path": "../../packages/shared" }
-  ],
   "include": ["src"],
   "exclude": ["node_modules", "dist"]
 }

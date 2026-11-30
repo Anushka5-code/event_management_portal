@@ -29,13 +29,13 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - Write `can.test.ts` covering every item in Design §13.1
   - _Design §7.2 to §7.6, §13.1_
 
-- [-] 4. Checkpoint — shared package
+- [x] 4. Checkpoint — shared package
   - Run the shared unit tests and make sure they pass
   - Commit: "Phase 1: monorepo setup and shared package"
 
 ## Group B — API foundation
 
-- [ ] 5. Environment config and logger
+- [x] 5. Environment config and logger
   - `apps/api/src/config/env.ts` with the Zod schema; exit on invalid config
   - `common/logger`: pino with the exact redaction paths (`req.headers.authorization`, `req.headers.cookie`, `res.headers["set-cookie"]`, `*.password`, `*.newPassword`, `*.token`)
   - _Design §2, §9_

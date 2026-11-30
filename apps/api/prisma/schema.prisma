@@ -1,0 +1,281 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GlobalRole {
+  STUDENT
+  FACULTY
+  ADMIN
+}
+
+enum EventRole {
+  OWNER
+  COORDINATOR
+  VOLUNTEER
+}
+
+enum EventStatus {
+  DRAFT
+  PENDING_APPROVAL
+  REJECTED
+  PUBLISHED
+  REGISTRATION_CLOSED
+  COMPLETED
+  CERTIFICATES_ISSUED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  REGISTERED
+  WAITLISTED
+  CANCELLED
+}
+
+enum AttendanceSource {
+  QR
+  CSV
+  MANUAL
+}
+
+enum CertificateType {
+  PARTICIPANT
+  WINNER
+  VOLUNTEER
+  ORGANIZER
+}
+
+enum CertificateStatus {
+  ISSUED
+  REVOKED
+}
+
+enum ApprovalDecision {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Department {
+  id    String @id @default(cuid())
+  name  String @unique
+  code  String @unique
+  users User[]
+}
+
+model User {
+  id              String       @id @default(cuid())
+  name            String
+  email           String       @unique
+  passwordHash    String
+  rollNo          String?      @unique
+  departmentId    String?
+  department      Department?  @relation(fields: [departmentId], references: [id])
+  year            Int?
+  roles           GlobalRole[] @default([STUDENT])
+  canCreateEvents Boolean      @default(true)
+  isActive        Boolean      @default(true)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  eventTeams         EventOrganizer[]
+  registrations      Registration[]
+  attendance         Attendance[]
+  certificates       Certificate[]
+  feedback           Feedback[]
+  notifications      Notification[]
+  refreshTokens      RefreshToken[]
+  resetTokens        PasswordResetToken[]
+  verificationTokens EmailVerificationToken[]
+  approvals          EventApproval[]
+}
+
+model Club {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  advisorId String?
+  events    Event[]
+}
+
+model Event {
+  id                   String      @id @default(cuid())
+  title                String
+  description          String
+  venue                String
+  startsAt             DateTime
+  endsAt               DateTime
+  registrationDeadline DateTime
+  capacity             Int?
+  points               Int         @default(0)
+  status               EventStatus @default(DRAFT)
+  feedbackRequired     Boolean     @default(false)
+  clubId               String?
+  club                 Club?       @relation(fields: [clubId], references: [id])
+  createdById          String
+  deletedAt            DateTime?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  team          EventOrganizer[]
+  registrations Registration[]
+  attendance    Attendance[]
+  certificates  Certificate[]
+  feedback      Feedback[]
+  approvals     EventApproval[]
+
+  @@index([status, startsAt])
+}
+
+model EventOrganizer {
+  eventId   String
+  userId    String
+  role      EventRole
+  addedById String
+  addedAt   DateTime  @default(now())
+  event     Event     @relation(fields: [eventId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@id([eventId, userId])
+}
+
+model EventApproval {
+  id         String           @id @default(cuid())
+  eventId    String
+  approverId String
+  decision   ApprovalDecision @default(PENDING)
+  remarks    String?
+  decidedAt  DateTime?
+  event      Event            @relation(fields: [eventId], references: [id])
+  approver   User             @relation(fields: [approverId], references: [id])
+}
+
+model Registration {
+  id        String             @id @default(cuid())
+  eventId   String
+  userId    String
+  status    RegistrationStatus @default(REGISTERED)
+  createdAt DateTime           @default(now())
+  event     Event              @relation(fields: [eventId], references: [id])
+  user      User               @relation(fields: [userId], references: [id])
+
+  @@unique([eventId, userId])
+}
+
+model Attendance {
+  id         String           @id @default(cuid())
+  eventId    String
+  userId     String
+  source     AttendanceSource
+  markedById String?
+  markedAt   DateTime         @default(now())
+  event      Event            @relation(fields: [eventId], references: [id])
+  user       User             @relation(fields: [userId], references: [id])
+
+  @@unique([eventId, userId])
+}
+
+model CertificateTemplate {
+  id           String        @id @default(cuid())
+  name         String
+  layoutJson   Json
+  logoKey      String?
+  signatories  Json
+  isDefault    Boolean       @default(false)
+  certificates Certificate[]
+}
+
+model Certificate {
+  id           String               @id @default(cuid())
+  eventId      String
+  userId       String
+  type         CertificateType      @default(PARTICIPANT)
+  code         String               @unique
+  status       CertificateStatus    @default(ISSUED)
+  pdfKey       String?
+  templateId   String?
+  issuedAt     DateTime             @default(now())
+  issuedById   String
+  revokedAt    DateTime?
+  revokeReason String?
+  event        Event                @relation(fields: [eventId], references: [id])
+  user         User                 @relation(fields: [userId], references: [id])
+  template     CertificateTemplate? @relation(fields: [templateId], references: [id])
+
+  @@unique([eventId, userId, type])
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  event     Event    @relation(fields: [eventId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([eventId, userId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, readAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}
