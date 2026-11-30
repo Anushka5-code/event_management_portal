@@ -40,13 +40,13 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - `common/logger`: pino with the exact redaction paths (`req.headers.authorization`, `req.headers.cookie`, `res.headers["set-cookie"]`, `*.password`, `*.newPassword`, `*.token`)
   - _Design §2, §9_
 
-- [ ] 6. Prisma schema and first migration
+- [x] 6. Prisma schema and first migration
   - Add the full `schema.prisma` from the design, including `EmailVerificationToken` and `@@index([userId])` on the three token tables
   - Run the initial migration against the Docker PostgreSQL
   - Create the Prisma client singleton
   - _Design §3_
 
-- [ ] 7. Errors and common utilities
+- [x] 7. Errors and common utilities
   - `common/errors`: AppError, NotFound 404, Forbidden 403, Conflict 409, Unauthorized 401, BadRequest 400 (BadRequest carries Zod details)
   - Token helpers: `generateToken()` (randomBytes 32 hex) and `sha256()`
   - Password helpers: argon2id `hashPassword`, `verifyPassword`, and a precomputed `DUMMY_HASH`
@@ -55,7 +55,7 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - Audit helper that accepts a transaction client so the log row is written in the same transaction
   - _Design §5.1, §5.4, §9_
 
-- [ ] 8. Middleware and app bootstrap
+- [x] 8. Middleware and app bootstrap
   - `authenticate`, `validate(schema)`, `requireSameOrigin`, `requireAdmin`, `errorHandler`, 404 handler
   - `app.ts` with this order: helmet, CORS allow-list (`FRONTEND_URL`, credentials), cookie-parser, express.json, pino-http, routes, 404, errorHandler
   - Auth rate limiter on `/auth/*` only
@@ -63,7 +63,7 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - Validation errors return 400 `{ error, code, details }`
   - _Design §9_
 
-- [ ] 9. Checkpoint — API boots
+- [-] 9. Checkpoint — API boots
   - Start the API against Docker PostgreSQL; check that a bad env exits and an unknown route returns 404 JSON
   - Commit: "Phase 1: API foundation"
 
