@@ -69,32 +69,32 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
 
 ## Group C — Authentication
 
-- [ ] 10. Register, verify email, resend verification
+- [x] 10. Register, verify email, resend verification
   - `POST /auth/register`: Zod → domain check (`COLLEGE_EMAIL_DOMAIN`) → uniqueness (409) → argon2 → transaction (create user + verification token, 24 h)
   - Send the email after commit; a mail failure must not fail registration
   - `POST /auth/verify-email`: 400 if not found, used or expired; transaction sets `usedAt` and `emailVerifiedAt`
   - `POST /auth/resend-verification`: invalidate old tokens, create new one, always 200
   - _Design §5.2, §5.3_
 
-- [ ] 11. Login
+- [x] 11. Login
   - Order: find user → always run argon2 verify (user hash or `DUMMY_HASH`) → generic 401 → 403 `EMAIL_NOT_VERIFIED` → 403 inactive
   - On success: create refresh token (hash stored), sign access token, set the `rt` cookie (httpOnly, `secure: NODE_ENV !== 'development'`, SameSite=Lax, Path=/auth)
   - _Design §5.1, §5.4_
 
-- [ ] 12. Refresh rotation, reuse detection, logout
+- [x] 12. Refresh rotation, reuse detection, logout
   - `POST /auth/refresh` with `requireSameOrigin`
   - Atomic rotation using `updateMany where revokedAt is null` and checking `count === 1`
   - Reuse detection: revoke all tokens and write an AuditLog inside the transaction, **return** a flag, commit, and only then throw 401 (never throw inside the transaction)
   - `POST /auth/logout` with `requireSameOrigin`; works from the cookie alone; revokes only the current token; always clears the cookie and returns 200
   - _Design §5.5, §5.6_
 
-- [ ] 13. Forgot / reset password and `/me`
+- [x] 13. Forgot / reset password and `/me`
   - `POST /auth/forgot-password`: always 200; invalidate old reset tokens; new token (1 h); email after commit
   - `POST /auth/reset-password`: 400 if invalid, expired or used; one transaction updates password, marks token used, revokes all refresh tokens, writes AuditLog
   - `GET /me` and `PATCH /me` (profile fields only; never roles)
   - _Design §5.7, §10_
 
-- [ ] 14. Checkpoint — auth works
+- [-] 14. Checkpoint — auth works
   - Try register → Mailpit email → verify → login → refresh → logout by hand (curl or REST client)
   - Commit: "Phase 1: authentication"
 
