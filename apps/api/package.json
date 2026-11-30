@@ -2,7 +2,7 @@
   "name": "@college-portal/api",
   "version": "1.0.0",
   "scripts": {
-    "dev": "ts-node-dev --respawn src/server.ts",
+    "dev": "ts-node-dev --respawn --files src/server.ts",
     "build": "tsc",
     "test": "vitest run",
     "lint": "eslint src"

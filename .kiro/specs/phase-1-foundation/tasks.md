@@ -94,7 +94,7 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - `GET /me` and `PATCH /me` (profile fields only; never roles)
   - _Design §5.7, §10_
 
-- [-] 14. Checkpoint — auth works
+- [x] 14. Checkpoint — auth works
   - Try register → Mailpit email → verify → login → refresh → logout by hand (curl or REST client)
   - Commit: "Phase 1: authentication"
 
