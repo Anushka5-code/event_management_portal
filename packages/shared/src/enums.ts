@@ -1,0 +1,52 @@
+export enum GlobalRole {
+  STUDENT = 'STUDENT',
+  FACULTY = 'FACULTY',
+  ADMIN = 'ADMIN',
+}
+
+export enum EventRole {
+  OWNER = 'OWNER',
+  COORDINATOR = 'COORDINATOR',
+  VOLUNTEER = 'VOLUNTEER',
+}
+
+export enum EventStatus {
+  DRAFT = 'DRAFT',
+  PENDING_APPROVAL = 'PENDING_APPROVAL',
+  REJECTED = 'REJECTED',
+  PUBLISHED = 'PUBLISHED',
+  REGISTRATION_CLOSED = 'REGISTRATION_CLOSED',
+  COMPLETED = 'COMPLETED',
+  CERTIFICATES_ISSUED = 'CERTIFICATES_ISSUED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum RegistrationStatus {
+  REGISTERED = 'REGISTERED',
+  WAITLISTED = 'WAITLISTED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum AttendanceSource {
+  QR = 'QR',
+  CSV = 'CSV',
+  MANUAL = 'MANUAL',
+}
+
+export enum CertificateType {
+  PARTICIPANT = 'PARTICIPANT',
+  WINNER = 'WINNER',
+  VOLUNTEER = 'VOLUNTEER',
+  ORGANIZER = 'ORGANIZER',
+}
+
+export enum CertificateStatus {
+  ISSUED = 'ISSUED',
+  REVOKED = 'REVOKED',
+}
+
+export enum ApprovalDecision {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+}
