@@ -1,11 +1,15 @@
 {
   "name": "@college-portal/api",
   "version": "1.0.0",
+  "prisma": {
+    "seed": "ts-node --project tsconfig.seed.json prisma/seed.ts"
+  },
   "scripts": {
     "dev": "ts-node-dev --respawn --files src/server.ts",
     "build": "tsc",
     "test": "vitest run",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "create-admin": "ts-node --project scripts/tsconfig.json scripts/create-admin.ts"
   },
   "dependencies": {
     "@college-portal/shared": "*",
@@ -33,6 +37,7 @@
     "@types/supertest": "^6.0.2",
     "prisma": "^5.17.0",
     "supertest": "^7.0.0",
+    "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.5.4",
     "vitest": "^2.0.5"

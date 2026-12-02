@@ -100,19 +100,19 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
 
 ## Group D — Admin
 
-- [ ] 15. Admin role management with Last-Admin protection
+- [x] 15. Admin role management with Last-Admin protection
   - `POST /admin/users/:id/roles` with `authenticate` + `requireAdmin` + `validate(GrantRevokeRoleSchema)`
   - In one `$transaction`: `SELECT id FROM "User" WHERE 'ADMIN'::"GlobalRole" = ANY("roles") AND "isActive" = true FOR UPDATE`, count rows in code, compute `isLastAdmin`, use `can()` / `canDetailed()`, then update roles and insert AuditLog; 409 if it would remove the last Admin
   - Granting or revoking STUDENT returns 400
   - _Design §6.1_
 
-- [ ] 16. Admin user patch (deactivate and block creators)
+- [x] 16. Admin user patch (deactivate and block creators)
   - `PATCH /admin/users/:id` with `PatchUserSchema`
   - Deactivation: lock target row, apply the Last-Admin check, set `isActive=false`, revoke all refresh tokens, write AuditLog
   - `canCreateEvents` changes write `user:block-creator` or `user:unblock-creator`; one AuditLog row per changed field
   - _Design §6.2, §6.3_
 
-- [ ] 17. Seed and create-admin script
+- [x] 17. Seed and create-admin script
   - `prisma/seed.ts`: refuses to run when `NODE_ENV=production`; findUnique then create (not upsert); emails built from `COLLEGE_EMAIL_DOMAIN`; random passwords printed once on create only
   - `scripts/create-admin.ts`: `--name` and `--email`, works in any environment, random password printed once, AuditLog row
   - _Design §4, §6.4_

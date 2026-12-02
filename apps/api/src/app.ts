@@ -10,6 +10,7 @@ import { errorHandler } from './common/middleware/errorHandler';
 import { authRateLimiter } from './common/middleware/rateLimit';
 import { authRouter } from './modules/auth/auth.routes';
 import { meRouter } from './modules/users/me.routes';
+import { adminRouter } from './modules/admin/admin.routes';
 
 const app = express();
 
@@ -36,11 +37,9 @@ app.use(pinoHttp({ logger }));
 // 6. Routes
 //    Auth routes carry their own rate limiter applied at the router level.
 
-// import { adminRouter } from './modules/admin/admin.routes';
-
 app.use('/auth', authRateLimiter, authRouter);
 app.use('/me', meRouter);
-// app.use('/admin', adminRouter);
+app.use('/admin', adminRouter);
 
 // Export the rate limiter so route files can apply it when they are wired in.
 export { authRateLimiter };
