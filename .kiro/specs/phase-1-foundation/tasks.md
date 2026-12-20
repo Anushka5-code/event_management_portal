@@ -129,7 +129,7 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - Requests to refresh and logout send a correct `Origin` header unless the test is about Origin
   - _Design §13.2_
 
-- [ ] 20. Auth integration tests
+- [x] 20. Auth integration tests
   - Register + verify: login before verify returns **403 EMAIL_NOT_VERIFIED**
   - Domain check (400) and duplicate email (409)
   - Login: valid, wrong password, unknown email (same 401), inactive (403), cookie flags
@@ -139,25 +139,25 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - Password reset: valid, expired, used; refresh tokens revoked
   - _Design §13.2_
 
-- [ ] 21. Admin and seed integration tests
+- [x] 21. Admin and seed integration tests
   - Role grant (Admin 200 + AuditLog, non-admin 403)
   - Last-Admin protection, including two concurrent revokes leaving at least one active Admin
   - Deactivation (login 403, tokens revoked, last Admin 409)
   - Seed refuses to run in production
   - _Design §13.2_
 
-- [ ] 22. Checkpoint — all tests green
+- [x] 22. Checkpoint — all tests green
   - Run the full test suite and make sure it passes
   - Commit: "Phase 1: integration tests"
 
 ## Group F — Frontend shell
 
-- [ ] 23. Frontend setup
+- [x] 23. Frontend setup
   - Vite + React 18 + TypeScript in `apps/web`; Tailwind CSS; React Router; TanStack Query; axios
   - `lib/queryClient.ts`
   - _Design §12_
 
-- [ ] 24. API client and session handling
+- [x] 24. API client and session handling
   - `lib/api.ts`: module-level `accessToken`; one shared `refreshSession()` with a single in-flight promise
   - Request interceptor adds the Bearer token
   - Response interceptor: on 401, never refresh for `/auth/login` or `/auth/refresh`; otherwise await `refreshSession()` and retry once; if refresh fails, clear session and go to `/login`
@@ -165,7 +165,7 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - `useAuth` hook (`login`, `register`, `logout`, `isLoading`)
   - _Design §12.2, §12.3_
 
-- [ ] 25. Router, layout, hooks and pages
+- [x] 25. Router, layout, hooks and pages
   - Router with public and protected routes; logged-in users are redirected away from `/login` and `/register`
   - `AppLayout` (sidebar, user name, logout)
   - `useCan` hook using `can()` with `null` support
@@ -173,7 +173,7 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - No "switch role" button; show times in IST
   - _Design §12.4 to §12.6_
 
-- [ ] 26. Final checkpoint — Phase 1 complete
+- [x] 26. Final checkpoint — Phase 1 complete
   - Run all tests and the TypeScript build for all workspaces
   - Manual check in the browser: register → verify from Mailpit → login → refresh the page (session restored) → logout
   - Add a short `README.md` with setup steps (docker, env, migrate, seed, dev)
