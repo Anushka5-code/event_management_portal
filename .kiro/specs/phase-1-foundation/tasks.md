@@ -117,13 +117,13 @@ Tasks follow `design.md` (section numbers shown as "Design §x"). Run them in or
   - `scripts/create-admin.ts`: `--name` and `--email`, works in any environment, random password printed once, AuditLog row
   - _Design §4, §6.4_
 
-- [ ] 18. Checkpoint — admin works
+- [x] 18. Checkpoint — admin works
   - Run seed, run create-admin, try the role endpoints by hand
   - Commit: "Phase 1: admin and seed"
 
 ## Group E — Integration tests
 
-- [ ] 19. Test setup
+- [x] 19. Test setup
   - vitest config for the API with a separate test `DATABASE_URL`
   - Helpers: reset database, create verified user, login helper, mocked mailer
   - Requests to refresh and logout send a correct `Origin` header unless the test is about Origin
