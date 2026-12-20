@@ -12,6 +12,7 @@ import { authRouter } from './modules/auth/auth.routes';
 import { meRouter } from './modules/users/me.routes';
 import { adminRouter } from './modules/admin/admin.routes';
 import { eventsRouter, approvalsRouter } from './modules/events/events.routes';
+import { registrationsRouter, myRegistrationsRouter } from './modules/registrations/registrations.routes';
 const app = express();
 
 // 1. Security headers
@@ -38,9 +39,11 @@ app.use(pinoHttp({ logger }));
 //    Auth routes carry their own rate limiter applied at the router level.
 
 app.use('/auth', authRateLimiter, authRouter);
+app.use('/me/registrations', myRegistrationsRouter);
 app.use('/me', meRouter);
 app.use('/admin', adminRouter);
 app.use('/events', eventsRouter);
+app.use('/events', registrationsRouter);
 app.use('/approvals', approvalsRouter);
 
 // Export the rate limiter so route files can apply it when they are wired in.
