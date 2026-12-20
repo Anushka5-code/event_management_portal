@@ -3,3 +3,5 @@ node_modules/
 dist/
 *.js.map
 .DS_Store
+
+apps/api/storage/

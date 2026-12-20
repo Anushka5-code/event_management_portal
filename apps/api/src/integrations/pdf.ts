@@ -1,0 +1,115 @@
+import PDFDocument from 'pdfkit';
+import QRCode from 'qrcode';
+import path from 'path';
+import { mkdir, readFile, writeFile } from 'fs/promises';
+import { env } from '../config/env';
+
+export type CertData = {
+  code: string;
+  type: string;
+  name: string;
+  eventTitle: string;
+  eventDate: Date;
+  venue: string;
+};
+
+const TITLES: Record<string, string> = {
+  PARTICIPANT: 'Certificate of Participation',
+  WINNER: 'Certificate of Achievement',
+  VOLUNTEER: 'Certificate of Volunteering',
+  ORGANIZER: 'Certificate of Organization',
+};
+
+const LINES: Record<string, string> = {
+  PARTICIPANT: 'has successfully participated in',
+  WINNER: 'has won a prize in',
+  VOLUNTEER: 'has volunteered at',
+  ORGANIZER: 'has helped to organize',
+};
+
+const DIR = path.resolve(process.cwd(), 'storage', 'certificates');
+
+function fileFor(code: string): string {
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(code)) throw new Error('Bad certificate code');
+  return path.join(DIR, `${code}.pdf`);
+}
+
+export async function storeCertificate(code: string, data: Buffer): Promise<void> {
+  await mkdir(DIR, { recursive: true });
+  await writeFile(fileFor(code), data);
+}
+
+export async function readCertificate(code: string): Promise<Buffer | null> {
+  try {
+    return await readFile(fileFor(code));
+  } catch {
+    return null;
+  }
+}
+
+export async function renderCertificate(d: CertData): Promise<Buffer> {
+  const verifyUrl = `${env.FRONTEND_URL}/verify/${d.code}`;
+  const qr = await QRCode.toBuffer(verifyUrl, { width: 220, margin: 1 });
+  const date = d.eventDate.toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 40 });
+  const chunks: Buffer[] = [];
+  doc.on('data', (c: Buffer) => chunks.push(c));
+  const done = new Promise<Buffer>((resolve, reject) => {
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+
+  const W = doc.page.width;
+  const H = doc.page.height;
+
+  doc.rect(20, 20, W - 40, H - 40).lineWidth(3).stroke('#1e3a8a');
+  doc.rect(30, 30, W - 60, H - 60).lineWidth(1).stroke('#93c5fd');
+
+  doc
+    .fillColor('#1e3a8a')
+    .font('Helvetica-Bold')
+    .fontSize(34)
+    .text(TITLES[d.type] ?? 'Certificate', 0, 90, { width: W, align: 'center' });
+  doc
+    .fillColor('#374151')
+    .font('Helvetica')
+    .fontSize(16)
+    .text('This is to certify that', 0, 160, { width: W, align: 'center' });
+  doc
+    .fillColor('#111827')
+    .font('Helvetica-Bold')
+    .fontSize(30)
+    .text(d.name, 60, 195, { width: W - 120, align: 'center' });
+  doc
+    .fillColor('#374151')
+    .font('Helvetica')
+    .fontSize(16)
+    .text(LINES[d.type] ?? 'took part in', 0, 255, { width: W, align: 'center' });
+  doc
+    .fillColor('#111827')
+    .font('Helvetica-Bold')
+    .fontSize(24)
+    .text(d.eventTitle, 60, 290, { width: W - 120, align: 'center' });
+  doc
+    .fillColor('#374151')
+    .font('Helvetica')
+    .fontSize(14)
+    .text(`held at ${d.venue} on ${date}`, 60, 360, { width: W - 120, align: 'center' });
+
+  doc.image(qr, W - 170, H - 170, { width: 100 });
+  doc
+    .fontSize(9)
+    .fillColor('#6b7280')
+    .text('Scan to verify', W - 170, H - 65, { width: 100, align: 'center' });
+  doc.fontSize(10).fillColor('#6b7280').text(`Certificate code: ${d.code}`, 60, H - 85, { width: 500 });
+  doc.text(`Verify at: ${verifyUrl}`, 60, H - 68, { width: 500 });
+
+  doc.end();
+  return done;
+}

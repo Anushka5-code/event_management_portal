@@ -14,6 +14,13 @@ import { adminRouter } from './modules/admin/admin.routes';
 import { eventsRouter, approvalsRouter } from './modules/events/events.routes';
 import { registrationsRouter, myRegistrationsRouter } from './modules/registrations/registrations.routes';
 import { attendanceRouter } from './modules/attendance/attendance.routes';
+import {
+  eventCertificatesRouter,
+  certificatesRouter,
+  myCertificatesRouter,
+  verifyRouter,
+} from './modules/certificates/certificates.routes';
+import { eventFeedbackRouter } from './modules/feedback/feedback.routes';
 const app = express();
 
 // 1. Security headers
@@ -41,11 +48,16 @@ app.use(pinoHttp({ logger }));
 
 app.use('/auth', authRateLimiter, authRouter);
 app.use('/me/registrations', myRegistrationsRouter);
+app.use('/me/certificates', myCertificatesRouter);
 app.use('/me', meRouter);
 app.use('/admin', adminRouter);
 app.use('/events', eventsRouter);
 app.use('/events', registrationsRouter);
 app.use('/events', attendanceRouter);
+app.use('/events', eventCertificatesRouter);
+app.use('/events', eventFeedbackRouter);
+app.use('/certificates', certificatesRouter);
+app.use('/verify', verifyRouter);
 app.use('/approvals', approvalsRouter);
 
 // Export the rate limiter so route files can apply it when they are wired in.
