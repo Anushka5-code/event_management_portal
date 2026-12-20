@@ -114,6 +114,8 @@ model Event {
   points               Int         @default(0)
   status               EventStatus @default(DRAFT)
   feedbackRequired     Boolean     @default(false)
+  coordinatorsCanAddVolunteers      Boolean     @default(false)
+  coordinatorsCanManageCertificates Boolean     @default(false)
   clubId               String?
   club                 Club?       @relation(fields: [clubId], references: [id])
   createdById          String
@@ -150,6 +152,7 @@ model EventApproval {
   decision   ApprovalDecision @default(PENDING)
   remarks    String?
   decidedAt  DateTime?
+  createdAt  DateTime         @default(now())
   event      Event            @relation(fields: [eventId], references: [id])
   approver   User             @relation(fields: [approverId], references: [id])
 }
