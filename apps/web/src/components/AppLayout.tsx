@@ -24,6 +24,27 @@ export default function AppLayout() {
           <NavLink to="/" end className={linkClass}>
             Dashboard
           </NavLink>
+          <NavLink to="/events" className={linkClass}>
+            Events
+          </NavLink>
+                    <NavLink to="/certificates" className={linkClass}>
+            My certificates
+          </NavLink>
+                    {user?.canCreateEvents && (
+            <NavLink to="/events/new" className={linkClass}>
+              Create event
+            </NavLink>
+          )}
+          {(user?.roles.includes('FACULTY') || user?.roles.includes('ADMIN')) && (
+            <NavLink to="/approvals" className={linkClass}>
+              Approvals
+            </NavLink>
+          )}
+                    {user?.roles.includes('ADMIN') && (
+            <NavLink to="/admin" className={linkClass}>
+              Admin
+            </NavLink>
+          )}
         </nav>
 
         <div className="border-t pt-4 space-y-2">

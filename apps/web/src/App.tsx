@@ -9,6 +9,20 @@ import VerifyEmail from './pages/VerifyEmail';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Dashboard from './pages/Dashboard';
+import Events from './pages/Events';
+import EventDetail from './pages/EventDetail';
+import CreateEvent from './pages/CreateEvent';
+import ManageEvent from './pages/ManageEvent';
+import Approvals from './pages/Approvals';
+import Attendance from './pages/Attendance';
+import Checkin from './pages/Checkin';
+import Scan from './pages/Scan';
+import MyQr from './pages/MyQr';
+import EventCertificates from './pages/EventCertificates';
+import MyCertificates from './pages/MyCertificates';
+import Feedback from './pages/Feedback';
+import Admin from './pages/Admin';
+import VerifyCertificate from './pages/VerifyCertificate';
 
 function Loading() {
   return (
@@ -42,6 +56,7 @@ export default function App() {
             <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/verify/:code" element={<VerifyCertificate />} />
 
             {/* Only when logged out */}
             <Route element={<PublicOnlyRoute />}>
@@ -53,6 +68,18 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
                 <Route path="/" element={<Dashboard />} />
+                <Route path="/events" element={<Events />} />
+                <Route path="/events/new" element={<CreateEvent />} />
+                <Route path="/events/:id" element={<EventDetail />} />
+                <Route path="/events/:id/manage" element={<ManageEvent />} />
+                <Route path="/events/:id/attendance" element={<Attendance />} />
+                <Route path="/events/:id/qr" element={<MyQr />} />
+                <Route path="/events/:id/certificates" element={<EventCertificates />} />
+                <Route path="/events/:id/feedback" element={<Feedback />} />
+                <Route path="/checkin/:id" element={<Checkin />} />
+                <Route path="/scan/:id" element={<Scan />} />
+                <Route path="/certificates" element={<MyCertificates />} />
+                <Route path="/approvals" element={<Approvals />} />
               </Route>
             </Route>
 

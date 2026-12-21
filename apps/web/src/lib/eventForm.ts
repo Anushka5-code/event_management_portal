@@ -1,0 +1,90 @@
+// Event times are typed in IST and sent to the API in UTC.
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+export function isoToIstInput(iso: string): string {
+  return new Date(new Date(iso).getTime() + IST_OFFSET_MS).toISOString().slice(0, 16);
+}
+
+export function istInputToIso(value: string): string {
+  return new Date(`${value}:00+05:30`).toISOString();
+}
+
+export interface EventFormValues {
+  title: string;
+  description: string;
+  venue: string;
+  startsAt: string; // IST, "YYYY-MM-DDTHH:mm"
+  endsAt: string;
+  registrationDeadline: string;
+  capacity: string; // empty means no limit
+  points: string;
+  feedbackRequired: boolean;
+  coordinatorsCanAddVolunteers: boolean;
+  coordinatorsCanManageCertificates: boolean;
+}
+
+export const emptyEventForm: EventFormValues = {
+  title: '',
+  description: '',
+  venue: '',
+  startsAt: '',
+  endsAt: '',
+  registrationDeadline: '',
+  capacity: '',
+  points: '0',
+  feedbackRequired: false,
+  coordinatorsCanAddVolunteers: false,
+  coordinatorsCanManageCertificates: false,
+};
+
+export interface EventForForm {
+  title: string;
+  description: string;
+  venue: string;
+  startsAt: string;
+  endsAt: string;
+  registrationDeadline: string;
+  capacity: number | null;
+  points: number;
+  feedbackRequired: boolean;
+  coordinatorsCanAddVolunteers?: boolean;
+  coordinatorsCanManageCertificates?: boolean;
+}
+
+export function fromEvent(ev: EventForForm): EventFormValues {
+  return {
+    title: ev.title,
+    description: ev.description,
+    venue: ev.venue,
+    startsAt: isoToIstInput(ev.startsAt),
+    endsAt: isoToIstInput(ev.endsAt),
+    registrationDeadline: isoToIstInput(ev.registrationDeadline),
+    capacity: ev.capacity === null ? '' : String(ev.capacity),
+    points: String(ev.points),
+    feedbackRequired: ev.feedbackRequired,
+    coordinatorsCanAddVolunteers: ev.coordinatorsCanAddVolunteers ?? false,
+    coordinatorsCanManageCertificates: ev.coordinatorsCanManageCertificates ?? false,
+  };
+}
+
+// Only the Owner (or an Admin) may send the two coordinator flags.
+export function toPayload(v: EventFormValues, includeFlags: boolean) {
+  const base = {
+    title: v.title.trim(),
+    description: v.description.trim(),
+    venue: v.venue.trim(),
+    startsAt: istInputToIso(v.startsAt),
+    endsAt: istInputToIso(v.endsAt),
+    registrationDeadline: istInputToIso(v.registrationDeadline),
+    capacity: v.capacity.trim() === '' ? null : Number(v.capacity),
+    points: v.points.trim() === '' ? 0 : Number(v.points),
+    feedbackRequired: v.feedbackRequired,
+  };
+  return includeFlags
+    ? {
+        ...base,
+        coordinatorsCanAddVolunteers: v.coordinatorsCanAddVolunteers,
+        coordinatorsCanManageCertificates: v.coordinatorsCanManageCertificates,
+      }
+    : base;
+}
