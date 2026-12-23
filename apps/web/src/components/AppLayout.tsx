@@ -1,9 +1,16 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../lib/api';
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const notes = useQuery({
+    queryKey: ['notifications', user?.id],
+    queryFn: async () => (await api.get('/me/notifications')).data,
+    refetchInterval: 30000,
+  });
 
   async function onLogout() {
     await logout();
@@ -30,6 +37,9 @@ export default function AppLayout() {
                     <NavLink to="/certificates" className={linkClass}>
             My certificates
           </NavLink>
+          <NavLink to="/notifications" className={linkClass}>
+  🔔 Notifications{notes.data?.unread ? ` (${notes.data.unread})` : ''}
+</NavLink>
                     {user?.canCreateEvents && (
             <NavLink to="/events/new" className={linkClass}>
               Create event

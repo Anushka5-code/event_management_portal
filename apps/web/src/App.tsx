@@ -23,6 +23,7 @@ import MyCertificates from './pages/MyCertificates';
 import Feedback from './pages/Feedback';
 import Admin from './pages/Admin';
 import VerifyCertificate from './pages/VerifyCertificate';
+import Notifications from './pages/Notifications';
 
 function Loading() {
   return (
@@ -80,6 +81,9 @@ export default function App() {
                 <Route path="/scan/:id" element={<Scan />} />
                 <Route path="/certificates" element={<MyCertificates />} />
                 <Route path="/approvals" element={<Approvals />} />
+                <Route path="/notifications" element={<Notifications />} />
+                <Route path="/admin" element={<Admin />} />
+               
               </Route>
             </Route>
 

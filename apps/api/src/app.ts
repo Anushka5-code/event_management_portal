@@ -15,6 +15,7 @@ import { adminReadRouter } from './modules/admin/admin.read';
 import { eventsRouter, approvalsRouter } from './modules/events/events.routes';
 import { registrationsRouter, myRegistrationsRouter } from './modules/registrations/registrations.routes';
 import { attendanceRouter } from './modules/attendance/attendance.routes';
+import { notificationsRouter } from './modules/notifications/notifications.routes';
 import {
   eventCertificatesRouter,
   certificatesRouter,
@@ -50,6 +51,7 @@ app.use(pinoHttp({ logger }));
 app.use('/auth', authRateLimiter, authRouter);
 app.use('/me/registrations', myRegistrationsRouter);
 app.use('/me/certificates', myCertificatesRouter);
+app.use('/me/notifications', notificationsRouter);
 app.use('/me', meRouter);
 app.use('/admin', adminRouter);
 app.use('/admin', adminReadRouter);
