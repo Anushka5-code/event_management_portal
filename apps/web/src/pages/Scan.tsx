@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { errorMessage } from '../lib/utils';
 import { extractToken } from '../lib/token';
+import QrScanner from '../components/QrScanner';
 
 type State =
   | { kind: 'idle' }
@@ -17,7 +18,17 @@ export default function Scan() {
   const [manual, setManual] = useState('');
   const [state, setState] = useState<State>(linkToken ? { kind: 'busy' } : { kind: 'idle' });
   const sent = useRef(false);
+  const [camera, setCamera] = useState(false);
+  const busy = useRef(false);
 
+  function onCamera(text: string): boolean {
+    if (busy.current) return false;
+    busy.current = true;
+    void send(extractToken(text)).finally(() => {
+      busy.current = false;
+    });
+    return true;
+  }
   async function send(token: string) {
     setState({ kind: 'busy' });
     try {
@@ -61,11 +72,17 @@ export default function Scan() {
       {state.kind === 'busy' && <p className="text-gray-600">Checking…</p>}
       {state.kind === 'ok' && <p className="text-green-700">{state.text}</p>}
       {state.kind === 'error' && <p className="text-sm text-red-600">{state.text}</p>}
-
+      <button
+        type="button"
+        onClick={() => setCamera(!camera)}
+        className="bg-blue-600 text-white rounded px-4 py-2 text-sm"
+      >
+        {camera ? 'Stop camera' : 'Start camera'}
+      </button>
+      {camera && <QrScanner onCode={onCamera} />}
       <form onSubmit={onSubmit} className="bg-white rounded-lg shadow p-4 space-y-3">
         <p className="text-sm text-gray-600">
-          Scan the student's code with the phone camera. If it did not open by itself, paste the
-          student's link or code here.
+         If the camera does not work, paste the student's link or code here.
         </p>
         <input
           value={manual}
