@@ -12,6 +12,7 @@ import { BadRequest, Conflict, Forbidden, NotFound } from '../../common/errors';
 import { writeAuditLog } from '../../common/audit';
 import { canSeeEvent, loadActor, loadContext } from '../events/events.service';
 import { readCertificate, renderCertificate, storeCertificate } from '../../integrations/pdf';
+import { notify } from '../../common/notify';
 
 const newCode = () => randomBytes(12).toString('base64url'); // 16 characters
 
@@ -101,7 +102,15 @@ export class CertificatesService {
       if (items.length === 0) {
         throw new BadRequest('No one attended this event, so there is nothing to generate');
       }
-
+      // Remember who already has a certificate, so they are not told twice.
+      const had = await tx.certificate.findMany({
+        where: { eventId },
+        select: { userId: true, type: true },
+      });
+      const hadKeys = new Set(had.map((c) => `${c.userId}:${c.type}`));
+      const newUserIds = items
+        .filter((i) => !hadKeys.has(`${i.userId}:${i.type}`))
+        .map((i) => i.userId);
       const created = await tx.certificate.createMany({
         data: items.map((i) => ({
           eventId,
@@ -126,6 +135,8 @@ export class CertificatesService {
         entityId: eventId,
         meta: { created: created.count, total: items.length },
       });
+            await notify(tx, newUserIds, 'certificate:generate',
+        `Your certificate for "${ctx.event.title}" is ready`, '/certificates');
       return { created: created.count, total: items.length, skipped: items.length - created.count };
     });
     kick(eventId);
@@ -183,6 +194,8 @@ export class CertificatesService {
         entityId: certId,
         meta: { reason, type: cert.type, userId: cert.userId },
       });
+            await notify(tx, [cert.userId], 'certificate:revoke',
+        `Your certificate for "${ctx.event.title}" was revoked: ${reason}`, '/certificates');
       return { id: updated.id, status: updated.status };
     });
   }
@@ -220,6 +233,8 @@ export class CertificatesService {
         entityId: certId,
         meta: { type: cert.type, userId: cert.userId },
       });
+            await notify(tx, [cert.userId], 'certificate:reissue',
+        `Your certificate for "${ctx.event.title}" was reissued`, '/certificates');
       return { id: updated.id, code: updated.code, status: updated.status, eventId: cert.eventId };
     });
     kick(result.eventId);

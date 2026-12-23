@@ -84,3 +84,18 @@ export async function sendPasswordResetEmail(
     `,
   });
 }
+export async function sendNotificationEmail(
+  to: string,
+  message: string,
+  link: string | null,
+): Promise<void> {
+  const url = `${env.FRONTEND_URL}${link ?? '/notifications'}`;
+  const safe = message.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  await sendMail({
+    to,
+    subject: 'College Portal notification',
+    text: `${message}\n\n${url}`,
+    html: `<p>${safe}</p><p><a href="${url}">Open in the portal</a></p>`,
+  });
+}
