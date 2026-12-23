@@ -11,6 +11,7 @@ import {
 import { prisma } from '../../common/prisma';
 import { BadRequest, Conflict, Forbidden, NotFound } from '../../common/errors';
 import { writeAuditLog } from '../../common/audit';
+import { notify } from '../../common/notify';
 
 export type Db = Prisma.TransactionClient;
 export type Actor = { id: string; roles: SharedGlobalRole[]; canCreateEvents: boolean };
@@ -176,6 +177,13 @@ export class EventsService {
         entity: 'Event',
         entityId: eventId,
       });
+      await notify(
+        tx,
+        [ctx.approval.approverId],
+        'event:submitted',
+        `"${ctx.event.title}" is waiting for your approval`,
+        '/approvals',
+      );
       return updated;
     });
   }
@@ -266,6 +274,13 @@ export class EventsService {
         entityId: eventId,
         meta: { remarks: remarks ?? null },
       });
+      await notify(
+        tx,
+        ctx.team.map((t) => t.userId),
+        'event:decision',
+        `"${ctx.event.title}" was ${decision.toLowerCase()}${remarks ? `: ${remarks}` : ''}`,
+        `/events/${eventId}/manage`,
+      );
       return updated;
     });
   }
@@ -305,6 +320,16 @@ export class EventsService {
         entityId: eventId,
         meta: { from: st },
       });
+      const regs = await tx.registration.findMany({
+        where: { eventId, status: { not: 'CANCELLED' } },
+      });
+      await notify(
+        tx,
+        [...regs, ...ctx.team].map((r) => r.userId),
+        'event:cancelled',
+        `"${ctx.event.title}" was cancelled`,
+        `/events/${eventId}`,
+      );
       return updated;
     });
   }
@@ -331,6 +356,16 @@ export class EventsService {
         entity: 'Event',
         entityId: eventId,
       });
+      const regs = await tx.registration.findMany({
+        where: { eventId, status: 'REGISTERED' },
+      });
+      await notify(
+        tx,
+        regs.map((r) => r.userId),
+        'event:completed',
+        `"${ctx.event.title}" is completed. If you attended, you can now give feedback`,
+        `/events/${eventId}`,
+      );
       return updated;
     });
   }

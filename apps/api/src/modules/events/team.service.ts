@@ -3,6 +3,7 @@ import { Actions, canDetailed } from '@college-portal/shared';
 import { prisma } from '../../common/prisma';
 import { Conflict, Forbidden, NotFound, BadRequest } from '../../common/errors';
 import { writeAuditLog } from '../../common/audit';
+import { notify } from '../../common/notify';
 import { canSeeEvent, loadActor, loadContext } from './events.service';
 
 export class TeamService {
@@ -61,6 +62,13 @@ export class TeamService {
         entityId: eventId,
         meta: { targetUserId: target.id, role, override, asApprover: ctx.isApprover },
       });
+      await notify(
+        tx,
+        [target.id],
+        'team:add',
+        `You were added to "${ctx.event.title}" as ${role.toLowerCase()}`,
+        `/events/${eventId}`,
+      );
       return { userId: target.id, name: target.name, email: target.email, role };
     });
   }
@@ -95,6 +103,15 @@ export class TeamService {
         entityId: eventId,
         meta: { targetUserId, role: member.role, override, asApprover: ctx.isApprover },
       });
+      if (!isSelf) {
+        await notify(
+          tx,
+          [targetUserId],
+          'team:remove',
+          `You were removed from the team of "${ctx.event.title}"`,
+          `/events/${eventId}`,
+        );
+      }
       return { message: 'Team member removed' };
     });
   }
@@ -149,6 +166,13 @@ export class TeamService {
           asApprover: ctx.isApprover,
         },
       });
+      await notify(
+        tx,
+        [targetUserId],
+        'team:change-role',
+        `Your role in "${ctx.event.title}" is now ${role.toLowerCase()}`,
+        `/events/${eventId}`,
+      );
       return { userId: targetUserId, role };
     });
   }

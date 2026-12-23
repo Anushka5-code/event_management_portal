@@ -3,6 +3,7 @@ import { Actions, can } from '@college-portal/shared';
 import { prisma } from '../../common/prisma';
 import { Conflict, Forbidden, NotFound } from '../../common/errors';
 import { writeAuditLog } from '../../common/audit';
+import { notify } from '../../common/notify';
 import { canSeeEvent, loadActor, loadContext } from '../events/events.service';
 
 // Locks the event row so two requests cannot take the last seat together.
@@ -56,6 +57,16 @@ export class RegistrationsService {
         entityId: eventId,
         meta: { status },
       });
+
+      await notify(
+        tx,
+        [actorId],
+        'registration:create',
+        status === RegistrationStatus.WAITLISTED
+          ? `You are on the waitlist for "${ev.title}"`
+          : `You are registered for "${ev.title}"`,
+        `/events/${eventId}`,
+      );
 
       let waitlistPosition: number | null = null;
       if (status === RegistrationStatus.WAITLISTED) {
@@ -123,13 +134,13 @@ export class RegistrationsService {
               where: { id: next.id },
               data: { status: RegistrationStatus.REGISTERED },
             });
-            await tx.notification.create({
-              data: {
-                userId: next.userId,
-                type: 'registration:promoted',
-                payload: { eventId, title: ev.title },
-              },
-            });
+            await notify(
+              tx,
+              [next.userId],
+              'registration:promoted',
+              `A seat opened. You are now registered for "${ev.title}"`,
+              `/events/${eventId}`,
+            );
             await writeAuditLog({
               tx,
               actorId,
