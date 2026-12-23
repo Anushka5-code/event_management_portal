@@ -140,18 +140,18 @@ export default function ManageEvent() {
         <StatusBadge status={st} />
       </div>
 
-            <div className="flex flex-wrap gap-4 text-sm">
-        {canRun &&(ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin) && (
+                  <div className="flex flex-wrap gap-4 text-sm">
+        {canRun && (
           <Link to={`/events/${id}/attendance`} className="text-blue-600 font-medium">
             Registrations and attendance
           </Link>
         )}
-                {canRun &&(ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin) && (
+        {canRun && (
           <Link to={`/events/${id}/certificates`} className="text-blue-600 font-medium">
             Certificates and feedback
           </Link>
         )}
-          {(ev.myRole || runsEvent) &&  (
+        {(ev.myRole || runsEvent) && (
           <Link to={`/scan/${id}`} className="text-blue-600 font-medium">
             Scan students (volunteer)
           </Link>
