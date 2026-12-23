@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { useAuth, type AuthUser } from '../hooks/useAuth';
 import { errorMessage } from '../lib/utils';
+import ActivityPoints from '../components/ActivityPoints';
 
 export default function Profile() {
   const { user, updateUser } = useAuth();

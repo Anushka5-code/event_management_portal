@@ -4,6 +4,7 @@ import { env } from './config/env';
 import app from './app';
 import logger from './common/logger';
 import { initDummyHash } from './common/password';
+import { startRegistrationCloser } from './common/closeRegistrations';
 
 const PORT = env.PORT;
 
@@ -13,6 +14,7 @@ initDummyHash()
   .then(() => {
     app.listen(PORT, () => {
       logger.info({ port: PORT, nodeEnv: env.NODE_ENV }, 'API server listening');
+            startRegistrationCloser();
     });
   })
   .catch((err) => {

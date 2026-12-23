@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { api } from '../lib/api';
 import { errorMessage, formatIst, type EventItem, type MyRegistration } from '../lib/utils';
 import StatusBadge from '../components/StatusBadge';
+import ActivityPoints from '../components/ActivityPoints';
 
 type Tab = 'participating' | 'organizing';
 type Organizing = EventItem & { myRole: 'OWNER' | 'COORDINATOR' | 'VOLUNTEER' };
