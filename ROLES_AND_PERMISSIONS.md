@@ -10,8 +10,8 @@ The portal uses a **two-level role model**. A person never has a single fixed "s
 | Faculty | Global | Assigned by Admin, or matched from an imported faculty email list |
 | Admin | Global | Assigned by another Admin (first Admin is created at setup) |
 | Event Owner | Per event | Automatic for whoever creates the event |
-| Coordinator | Per event | Added by the Event Owner |
-| Volunteer | Per event | Added by the Owner (and Coordinators, if enabled) |
+| Coordinator | Per event | Added by the Event Owner (and the Faculty Approver as backup) |
+| Volunteer | Per event | Added by the Owner (and Coordinators, if enabled, or the Faculty Approver as backup) |
 | Faculty Approver | Per event | Assigned by Admin (or club advisor), never by the organizer |
 | Public | None | No login; anyone with a certificate link or QR code |
 
@@ -24,8 +24,8 @@ The portal uses a **two-level role model**. A person never has a single fixed "s
 | Deactivate a user account | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Block a user from creating events | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Assign Faculty Approver to an event | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Add or remove Coordinator | Override | ✅ | ❌ | ❌ | ❌ |
-| Add or remove Volunteer | Override | ✅ | Optional | ❌ | ❌ |
+| Add or remove Coordinator | Override | ✅ | ❌ | Approver only (backup) | ❌ |
+| Add or remove Volunteer | Override | ✅ | Optional | Approver only (backup) | ❌ |
 | Transfer event ownership | Override | ✅ | ❌ | ❌ | ❌ |
 | Leave an event team | n/a | Only if another Owner exists | ✅ | n/a | ✅ (as volunteer) |
 
@@ -40,19 +40,19 @@ The portal uses a **two-level role model**. A person never has a single fixed "s
 | Edit event details | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
 | Submit event for approval | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
 | Approve or reject event | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ |
-| Cancel event | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Cancel event | ❌ | ❌ | ❌ | ✅ | ✅ (backup) | ❌ | ✅ | ❌ |
 | Register for event | ✅ | ✅ | ✅ | ❌ (own event) | ✅ | ✅ | ✅ | ❌ |
 | Cancel own registration | ✅ | ✅ | ✅ | n/a | ✅ | ✅ | ✅ | ❌ |
 | View full registration list | ❌ | ❌ | ✅ | ✅ | ✅ | Read only | ✅ | ❌ |
 | Export registrations | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Scan QR check-in | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| Upload CSV attendance | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| Edit attendance manually | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| Mark event completed | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Scan QR check-in | ❌ | ✅ | ✅ | ✅ | ✅ (backup) | ❌ | ✅ | ❌ |
+| Upload CSV attendance | ❌ | ❌ | ✅ | ✅ | ✅ (backup) | ❌ | ✅ | ❌ |
+| Edit attendance manually | ❌ | ❌ | ✅ | ✅ | ✅ (backup) | ❌ | ✅ | ❌ |
+| Mark event completed | ❌ | ❌ | ✅ | ✅ | ✅ (backup) | ❌ | ✅ | ❌ |
 | Submit feedback | ✅ (if attended) | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | View feedback results | ❌ | ❌ | ✅ | ✅ | ✅ | Read only | ✅ | ❌ |
-| Generate certificates | ❌ | ❌ | Optional | ✅ | ❌ | ❌ | ✅ | ❌ |
-| Revoke or reissue certificate | ❌ | ❌ | Optional | ✅ | ❌ | ❌ | ✅ | ❌ |
+| Generate certificates | ❌ | ❌ | Optional | ✅ | ✅ (backup) | ❌ | ✅ | ❌ |
+| Revoke or reissue certificate | ❌ | ❌ | Optional | ✅ | ✅ (backup) | ❌ | ✅ | ❌ |
 | Download own certificate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Verify a certificate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | View audit log | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
@@ -60,6 +60,7 @@ The portal uses a **two-level role model**. A person never has a single fixed "s
 
 ### Rules Enforced by the System
 
+- **Faculty Approver backup.** Once an event is published, its assigned approver can also cancel and complete it, manage attendance and certificates, and add, change or remove Coordinators and Volunteers. The approver is not a team member and cannot transfer ownership.
 - **Faculty role cannot be self-selected.** Only an Admin (or an imported faculty list) can grant it.
 - **The organizer cannot choose their own approver.** If the Owner is faculty, a second faculty member or the HOD must approve.
 - **Owners cannot register for their own event** (conflict of interest).
