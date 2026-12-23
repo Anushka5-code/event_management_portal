@@ -27,7 +27,10 @@ export class AuthService {
     if (existing) {
       throw new Conflict('Email already registered');
     }
-
+if (input.rollNo) {
+      const sameRoll = await prisma.user.findUnique({ where: { rollNo: input.rollNo } });
+      if (sameRoll) throw new Conflict('Roll number already in use');
+    }
     // 3. Hash password
     const passwordHash = await hashPassword(input.password);
 

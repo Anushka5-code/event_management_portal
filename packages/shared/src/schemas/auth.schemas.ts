@@ -1,12 +1,13 @@
 import { z } from 'zod';
 
 const passwordField = z.string().min(10).max(128);
+const rollNoField = z.string().trim().min(1).max(20).transform((v) => v.toUpperCase());
 
 export const RegisterSchema = z.object({
   name: z.string().min(1),
   email: z.string().email(),
   password: passwordField,
-  rollNo: z.string().optional(),
+  rollNo: rollNoField.optional(),
 });
 
 export const VerifyEmailSchema = z.object({
@@ -34,7 +35,7 @@ export const ResetPasswordSchema = z.object({
 
 export const UpdateProfileSchema = z.object({
   name: z.string().min(1).optional(),
-  rollNo: z.string().optional(),
+    rollNo: rollNoField.optional(),
   departmentId: z.string().optional(),
   year: z.number().int().positive().optional(),
 });

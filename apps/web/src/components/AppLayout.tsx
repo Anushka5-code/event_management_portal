@@ -40,6 +40,9 @@ export default function AppLayout() {
           <NavLink to="/notifications" className={linkClass}>
   🔔 Notifications{notes.data?.unread ? ` (${notes.data.unread})` : ''}
 </NavLink>
+<NavLink to="/profile" className={linkClass}>
+  My profile
+</NavLink>
                     {user?.canCreateEvents && (
             <NavLink to="/events/new" className={linkClass}>
               Create event

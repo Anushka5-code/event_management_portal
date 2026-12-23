@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../hooks/useAuth';
+import { errorMessage } from '../lib/utils';
 
 export default function Register() {
   const { register } = useAuth();
@@ -9,6 +10,7 @@ export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rollNo, setRollNo] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -25,12 +27,13 @@ export default function Register() {
     setBusy(true);
     try {
       await register(name.trim(), email.trim(), password);
+      await register(name.trim(), email.trim(), password, rollNo.trim() || undefined);
       setDone(true);
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const status = err.response?.status;
         if (status === 409) {
-          setError('This email is already registered.');
+       setError(errorMessage(err));
         } else if (status === 400) {
           setError('Please use your college email and check all fields.');
         } else if (status === 429) {
@@ -106,7 +109,16 @@ export default function Register() {
           />
           <p className="text-xs text-gray-500 mt-1">10 to 128 characters.</p>
         </div>
-
+        <div>
+          <label className="block text-sm mb-1" htmlFor="rollNo">Roll number (students)</label>
+          <input
+            id="rollNo"
+            maxLength={20}
+            value={rollNo}
+            onChange={(e) => setRollNo(e.target.value)}
+            className="w-full border rounded px-3 py-2"
+          />
+        </div>
         <button
           type="submit"
           disabled={busy}

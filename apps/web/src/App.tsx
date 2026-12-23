@@ -24,6 +24,7 @@ import Feedback from './pages/Feedback';
 import Admin from './pages/Admin';
 import VerifyCertificate from './pages/VerifyCertificate';
 import Notifications from './pages/Notifications';
+import Profile from './pages/Profile';
 
 function Loading() {
   return (
@@ -82,6 +83,7 @@ export default function App() {
                 <Route path="/certificates" element={<MyCertificates />} />
                 <Route path="/approvals" element={<Approvals />} />
                 <Route path="/notifications" element={<Notifications />} />
+                <Route path="/profile" element={<Profile />} />
                 <Route path="/admin" element={<Admin />} />
                
               </Route>
