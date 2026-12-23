@@ -49,7 +49,21 @@ function isFaculty(user: PermissionUser): boolean {
 function hasEventRole(resource: PermissionResource | undefined, role: EventRole): boolean {
   return resource?.eventRole === role;
 }
+// The assigned faculty approver runs the event as a backup, but only after it is published.
+const FACULTY_RUN_STATUSES: EventStatus[] = [
+  EventStatus.PUBLISHED,
+  EventStatus.REGISTRATION_CLOSED,
+  EventStatus.COMPLETED,
+  EventStatus.CERTIFICATES_ISSUED,
+];
 
+function facultyRunsEvent(resource: PermissionResource | undefined): boolean {
+  return (
+    resource?.isFacultyApprover === true &&
+    resource.eventStatus !== undefined &&
+    FACULTY_RUN_STATUSES.includes(resource.eventStatus)
+  );
+}
 // Override actions: Admin gets { allowed: true, override: true } when no other rule allows
 const OVERRIDE_ACTIONS = new Set<Action>([
   Actions.TEAM_ADD_COORDINATOR,
@@ -153,6 +167,7 @@ function isAllowedByRole(
   const coordinator = hasEventRole(resource, EventRole.COORDINATOR);
   const volunteer = hasEventRole(resource, EventRole.VOLUNTEER);
   const facultyApprover = resource?.isFacultyApprover === true;
+  const runs = facultyRunsEvent(resource);
   // Any logged-in user (all global roles)
   const loggedIn = true; // user is non-null at this point
 
@@ -165,17 +180,19 @@ function isAllowedByRole(
       // canCreateEvents check is a system rule (already denied above if false)
       return loggedIn;
 
-    case Actions.EVENT_EDIT:
+       case Actions.EVENT_EDIT:
     case Actions.EVENT_SUBMIT:
-    case Actions.EVENT_COMPLETE:
       return coordinator || owner || admin;
+
+    case Actions.EVENT_COMPLETE:
+      return coordinator || owner || admin || runs;
 
     case Actions.EVENT_APPROVE:
     case Actions.EVENT_REJECT:
       return facultyApprover || admin;
 
-    case Actions.EVENT_CANCEL:
-      return owner || admin;
+        case Actions.EVENT_CANCEL:
+      return owner || admin || runs;
 
     // ---------------------------------------------------------- registrations
     case Actions.REGISTRATION_CREATE:
@@ -189,12 +206,12 @@ function isAllowedByRole(
       return coordinator || owner || facultyApprover || faculty || admin;
 
     // ------------------------------------------------------------ attendance
-    case Actions.ATTENDANCE_CHECKIN:
-      return volunteer || coordinator || owner || admin;
+      case Actions.ATTENDANCE_CHECKIN:
+      return volunteer || coordinator || owner || admin || runs;
 
     case Actions.ATTENDANCE_CSV:
     case Actions.ATTENDANCE_EDIT:
-      return coordinator || owner || admin;
+      return coordinator || owner || admin || runs;
 
     // --------------------------------------------------------------- feedback
     case Actions.FEEDBACK_SUBMIT: {
@@ -213,8 +230,8 @@ function isAllowedByRole(
     case Actions.CERTIFICATE_GENERATE:
     case Actions.CERTIFICATE_REVOKE:
     case Actions.CERTIFICATE_REISSUE:
-      if (resource?.coordinatorsCanManageCertificates && coordinator) return true;
-      return owner || admin;
+            if (resource?.coordinatorsCanManageCertificates && coordinator) return true;
+      return owner || admin || runs;
 
     case Actions.CERTIFICATE_DOWNLOAD:
       return resource?.isOwnCertificate === true;
@@ -234,14 +251,16 @@ function isAllowedByRole(
       return admin;
 
     // --------------------------------------------------------------- team
-    case Actions.TEAM_ADD_COORDINATOR:
+     case Actions.TEAM_ADD_COORDINATOR:
     case Actions.TEAM_REMOVE_COORDINATOR:
+      return owner || runs; // Admin fallback handled via Override
+
     case Actions.TEAM_TRANSFER_OWNERSHIP:
       return owner; // Admin fallback handled via Override
 
     case Actions.TEAM_ADD_VOLUNTEER:
     case Actions.TEAM_REMOVE_VOLUNTEER:
-      if (owner) return true;
+          if (owner || runs) return true;
       if (coordinator && resource?.coordinatorsCanAddVolunteers) return true;
       return false; // Admin fallback handled via Override
 

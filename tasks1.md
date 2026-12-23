@@ -89,6 +89,15 @@ Current state (before this list): Phase 1 to 5 backend built, all screens built,
 - [ ] **T4.5 Excel (XLSX) import** for attendance, with the same check report and formula rejection as the CSV.
 - [ ] **T4.6 Analytics page.** From me.
   - Registrations, attendance rate, feedback average, certificates issued, per event and in total.
+  - [ ] **T4.7 Team events and team registration.** From you.
+  - Event form: team event on or off, minimum and maximum team size.
+  - A student registers a team: team name and member emails. The registering student is the leader.
+  - Each member gets an in-app notification (and an email) and must approve. The registration is final only after all members approve.
+  - Depends on T1.5 (profile) and T2.1 to T2.3 (notifications).
+- [ ] **T4.8 "My Team" in the profile menu.** From you.
+  - Shows team name, leader, members and their approval status. Visible only if the student registered as a team.
+- [ ] **T1.7 "Events I approve" list for faculty.** From me.
+  - The faculty needs to find the published events they approve, to use the backup powers. Today they must open the event from the Events page.
 
 ## Group 5: Background jobs and storage
 

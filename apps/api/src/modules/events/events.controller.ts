@@ -69,4 +69,9 @@ export const EventsController = {
   teamRemove: handle(async (req, res) => {
     res.json(await TeamService.remove(uid(req), req.params.id, req.params.userId));
   }),
+    teamChangeRole: handle(async (req, res) => {
+    res.json(
+      await TeamService.changeRole(uid(req), req.params.id, req.params.userId, req.body.role),
+    );
+  }),
 };

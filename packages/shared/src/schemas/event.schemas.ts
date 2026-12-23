@@ -46,6 +46,9 @@ export const AddTeamMemberSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   role: z.enum(['COORDINATOR', 'VOLUNTEER']),
 });
+export const ChangeTeamRoleSchema = z.object({
+  role: z.enum(['COORDINATOR', 'VOLUNTEER']),
+});
 
 export type CreateEventInput = z.infer<typeof CreateEventSchema>;
 export type UpdateEventInput = z.infer<typeof UpdateEventSchema>;

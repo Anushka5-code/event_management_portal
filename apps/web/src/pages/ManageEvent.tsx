@@ -107,13 +107,22 @@ export default function ManageEvent() {
 
   const st = ev.status;
   const isOwner = ev.myRole === 'OWNER';
-  const canAct = isOwner || isAdmin;
-  const canEdit = (ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin) && (st === 'DRAFT' || st === 'REJECTED');
+   const canAct = isOwner || isAdmin;
+  const runsEvent =
+    ev.isApprover &&
+    ['PUBLISHED', 'REGISTRATION_CLOSED', 'COMPLETED', 'CERTIFICATES_ISSUED'].includes(st);
+  const canRun =
+    ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin || runsEvent;
+  const canEdit =
+    (ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin) &&
+    (st === 'DRAFT' || st === 'REJECTED');
   const canSubmit = canAct && st === 'DRAFT';
-  const canCancel = canAct && !['COMPLETED', 'CERTIFICATES_ISSUED', 'CANCELLED'].includes(st);
-  const canComplete = canAct && (st === 'PUBLISHED' || st === 'REGISTRATION_CLOSED');
+  const canCancel =
+    (canAct || runsEvent) && !['COMPLETED', 'CERTIFICATES_ISSUED', 'CANCELLED'].includes(st);
+  const canComplete = (canAct || runsEvent) && (st === 'PUBLISHED' || st === 'REGISTRATION_CLOSED');
   const canAssign = isAdmin && ['DRAFT', 'PENDING_APPROVAL', 'REJECTED'].includes(st);
-  const canManageTeam = ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin;
+  const canManageTeam =
+    ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin || runsEvent;
   const approvals = ev.approvals ?? [];
   const latest = approvals.length > 0 ? approvals[approvals.length - 1] : null;
 
@@ -132,17 +141,17 @@ export default function ManageEvent() {
       </div>
 
             <div className="flex flex-wrap gap-4 text-sm">
-        {(ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin) && (
+        {canRun &&(ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin) && (
           <Link to={`/events/${id}/attendance`} className="text-blue-600 font-medium">
             Registrations and attendance
           </Link>
         )}
-                {(ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin) && (
+                {canRun &&(ev.myRole === 'OWNER' || ev.myRole === 'COORDINATOR' || isAdmin) && (
           <Link to={`/events/${id}/certificates`} className="text-blue-600 font-medium">
             Certificates and feedback
           </Link>
         )}
-        {ev.myRole && (
+          {(ev.myRole || runsEvent) &&  (
           <Link to={`/scan/${id}`} className="text-blue-600 font-medium">
             Scan students (volunteer)
           </Link>
@@ -295,16 +304,36 @@ export default function ManageEvent() {
                 <div className="font-medium">{m.name}</div>
                 <div className="text-gray-500">{m.email} · {m.role.toLowerCase()}</div>
               </div>
-              {canManageTeam && m.role !== 'OWNER' && (
-                <button
-                  disabled={act.isPending}
-                  onClick={() =>
-                    run({ method: 'delete', url: `/events/${id}/team/${m.userId}`, ok: 'Team member removed.' })
-                  }
-                  className="border border-red-600 text-red-600 rounded px-3 py-1 text-xs disabled:opacity-50"
-                >
-                  Remove
-                </button>
+                            {canManageTeam && m.role !== 'OWNER' && (
+                <div className="flex gap-2">
+                  <button
+                    disabled={act.isPending}
+                    onClick={() =>
+                      run({
+                        method: 'patch',
+                        url: `/events/${id}/team/${m.userId}`,
+                        data: { role: m.role === 'COORDINATOR' ? 'VOLUNTEER' : 'COORDINATOR' },
+                        ok: 'Role changed.',
+                      })
+                    }
+                    className="border rounded px-3 py-1 text-xs disabled:opacity-50"
+                  >
+                    {m.role === 'COORDINATOR' ? 'Make volunteer' : 'Make coordinator'}
+                  </button>
+                  <button
+                    disabled={act.isPending}
+                    onClick={() =>
+                      run({
+                        method: 'delete',
+                        url: `/events/${id}/team/${m.userId}`,
+                        ok: 'Team member removed.',
+                      })
+                    }
+                    className="border border-red-600 text-red-600 rounded px-3 py-1 text-xs disabled:opacity-50"
+                  >
+                    Remove
+                  </button>
+                </div>
               )}
             </li>
           ))}

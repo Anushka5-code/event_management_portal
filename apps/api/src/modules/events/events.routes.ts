@@ -6,6 +6,7 @@ import {
   RejectEventSchema,
   AssignApproverSchema,
   AddTeamMemberSchema,
+  ChangeTeamRoleSchema,
 } from '@college-portal/shared';
 import { authenticate } from '../../common/middleware/authenticate';
 import { validate } from '../../common/middleware/validate';
@@ -28,6 +29,7 @@ eventsRouter.post('/:id/approver', validate(AssignApproverSchema), C.assignAppro
 eventsRouter.get('/:id/team', C.teamList);
 eventsRouter.post('/:id/team', validate(AddTeamMemberSchema), C.teamAdd);
 eventsRouter.delete('/:id/team/:userId', C.teamRemove);
+eventsRouter.patch('/:id/team/:userId', validate(ChangeTeamRoleSchema), C.teamChangeRole);
 
 export const approvalsRouter = Router();
 approvalsRouter.use(authenticate);

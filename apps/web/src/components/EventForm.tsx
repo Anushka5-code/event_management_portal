@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { emptyEventForm, istInputToIso, type EventFormValues } from '../lib/eventForm';
+import DateTimeField from './DateTimeField';
 
 interface Props {
   initial?: EventFormValues;
@@ -23,6 +24,11 @@ export default function EventForm({ initial, submitLabel, busy, error, onSubmit,
   function submit(e: FormEvent) {
     e.preventDefault();
     setLocalError(null);
+
+    if (!v.startsAt || !v.endsAt || !v.registrationDeadline) {
+      setLocalError('Please choose the date, hour, minutes and AM or PM for all three times.');
+      return;
+    }
 
     const start = new Date(istInputToIso(v.startsAt)).getTime();
     const end = new Date(istInputToIso(v.endsAt)).getTime();
@@ -80,20 +86,16 @@ export default function EventForm({ initial, submitLabel, busy, error, onSubmit,
         <input id="venue" required className={field} value={v.venue} onChange={(e) => set('venue', e.target.value)} />
       </div>
 
-      <p className="text-xs text-gray-500">All times are in IST.</p>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label className="block text-sm mb-1" htmlFor="startsAt">Starts</label>
-          <input id="startsAt" type="datetime-local" required className={field} value={v.startsAt} onChange={(e) => set('startsAt', e.target.value)} />
-        </div>
-        <div>
-          <label className="block text-sm mb-1" htmlFor="endsAt">Ends</label>
-          <input id="endsAt" type="datetime-local" required className={field} value={v.endsAt} onChange={(e) => set('endsAt', e.target.value)} />
-        </div>
-        <div>
-          <label className="block text-sm mb-1" htmlFor="deadline">Register before</label>
-          <input id="deadline" type="datetime-local" required className={field} value={v.registrationDeadline} onChange={(e) => set('registrationDeadline', e.target.value)} />
-        </div>
+      <p className="text-xs text-gray-500">All times are in Indian Standard Time (IST).</p>
+      <div className="space-y-4">
+        <DateTimeField id="startsAt" label="Starts" value={v.startsAt} onChange={(x) => set('startsAt', x)} />
+        <DateTimeField id="endsAt" label="Ends" value={v.endsAt} onChange={(x) => set('endsAt', x)} />
+        <DateTimeField
+          id="deadline"
+          label="Register before"
+          value={v.registrationDeadline}
+          onChange={(x) => set('registrationDeadline', x)}
+        />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
