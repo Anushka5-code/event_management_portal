@@ -1,17 +1,10 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { useQuery } from '@tanstack/react-query';
-import { api } from '../lib/api';
 import Clock from './Clock';
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const notes = useQuery({
-    queryKey: ['notifications', user?.id],
-    queryFn: async () => (await api.get('/me/notifications')).data,
-    refetchInterval: 30000,
-  });
 
   async function onLogout() {
     await logout();
@@ -25,7 +18,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen flex bg-gray-50">
-           <aside className="w-56 shrink-0 bg-white border-r p-4 flex flex-col sticky top-0 h-screen overflow-y-auto">
+      <aside className="w-56 shrink-0 bg-white border-r p-4 flex flex-col sticky top-0 h-screen overflow-y-auto">
         <div className="text-lg font-semibold mb-6">Event Portal</div>
 
         <nav className="space-y-1 flex-1">
@@ -38,16 +31,13 @@ export default function AppLayout() {
           <NavLink to="/hackathons" className={linkClass}>
             Hackathons
           </NavLink>
-                    <NavLink to="/certificates" className={linkClass}>
+          <NavLink to="/certificates" className={linkClass}>
             My certificates
           </NavLink>
-          <NavLink to="/notifications" className={linkClass}>
-  🔔 Notifications{notes.data?.unread ? ` (${notes.data.unread})` : ''}
-</NavLink>
-<NavLink to="/profile" className={linkClass}>
-  My profile
-</NavLink>
-                    {user?.canCreateEvents && (
+          <NavLink to="/profile" className={linkClass}>
+            My profile
+          </NavLink>
+          {user?.canCreateEvents && (
             <NavLink to="/events/new" className={linkClass}>
               Create event
             </NavLink>
@@ -57,7 +47,7 @@ export default function AppLayout() {
               Approvals
             </NavLink>
           )}
-                    {user?.roles.includes('ADMIN') && (
+          {user?.roles.includes('ADMIN') && (
             <NavLink to="/admin" className={linkClass}>
               Admin
             </NavLink>
@@ -78,7 +68,7 @@ export default function AppLayout() {
         </div>
       </aside>
 
-            <main className="flex-1 min-w-0 p-6">
+      <main className="flex-1 min-w-0 p-6">
         <Clock />
         <Outlet />
       </main>
