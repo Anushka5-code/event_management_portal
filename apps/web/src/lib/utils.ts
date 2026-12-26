@@ -22,6 +22,9 @@ export interface EventItem {
   points: number;
   feedbackRequired: boolean;
   status: EventStatus;
+  rules?: string | null;
+  conditions?: string | null;
+  poster?: string | null;
 }
 
 export interface EventDetailData extends EventItem {

@@ -79,6 +79,9 @@ export class EventsService {
         data: {
           title: input.title,
           description: input.description,
+          rules: input.rules,
+          conditions: input.conditions,
+          poster: input.poster,
           venue: input.venue,
           startsAt: input.startsAt,
           endsAt: input.endsAt,
@@ -159,7 +162,7 @@ export class EventsService {
         throw new Conflict('Only draft events can be submitted');
       }
       if (!ctx.approval) {
-        throw new Conflict('An Admin must assign a faculty approver first');
+                throw new Conflict('An Admin must assign an approver first');
       }
       if (ctx.approval.decision !== ApprovalDecision.PENDING) {
         await tx.eventApproval.create({

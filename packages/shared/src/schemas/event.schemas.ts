@@ -3,6 +3,9 @@ import { z } from 'zod';
 const eventFields = {
   title: z.string().trim().min(3).max(150),
   description: z.string().trim().min(1).max(5000),
+  rules: z.string().trim().max(5000).optional(),
+  conditions: z.string().trim().max(5000).optional(),
+  poster: z.string().startsWith('data:image/jpeg;base64,').max(700000).nullable().optional(),
   venue: z.string().trim().min(1).max(200),
   startsAt: z.coerce.date(),
   endsAt: z.coerce.date(),
@@ -46,6 +49,7 @@ export const AddTeamMemberSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   role: z.enum(['COORDINATOR', 'VOLUNTEER']),
 });
+
 export const ChangeTeamRoleSchema = z.object({
   role: z.enum(['COORDINATOR', 'VOLUNTEER']),
 });

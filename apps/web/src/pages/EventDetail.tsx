@@ -107,9 +107,22 @@ export default function EventDetail() {
           <h1 className="text-2xl font-semibold">{ev.title}</h1>
           <StatusBadge status={ev.status} />
         </div>
-
+        {ev.poster && (
+          <img src={ev.poster} alt="Event poster" className="w-full max-h-96 object-contain rounded" />
+        )}
         <p className="text-gray-700 whitespace-pre-line">{ev.description}</p>
-
+        {ev.rules && (
+          <div>
+            <h2 className="font-semibold">Rules and details</h2>
+            <p className="text-sm text-gray-700 whitespace-pre-line">{ev.rules}</p>
+          </div>
+        )}
+        {ev.conditions && (
+          <div>
+            <h2 className="font-semibold">Conditions</h2>
+            <p className="text-sm text-gray-700 whitespace-pre-line">{ev.conditions}</p>
+          </div>
+        )}
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           <div>
             <dt className="text-gray-500">Starts</dt>

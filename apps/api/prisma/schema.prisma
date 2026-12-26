@@ -106,6 +106,9 @@ model Event {
   id                   String      @id @default(cuid())
   title                String
   description          String
+  rules                String?
+  conditions           String?
+  poster               String?
   venue                String
   startsAt             DateTime
   endsAt               DateTime

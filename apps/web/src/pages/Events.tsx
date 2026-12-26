@@ -61,6 +61,9 @@ export default function Events() {
             to={`/events/${ev.id}`}
             className="block bg-white rounded-lg shadow p-4 hover:shadow-md transition"
           >
+                        {ev.poster && (
+              <img src={ev.poster} alt="" className="w-full h-40 object-cover rounded mb-3" />
+            )}
             <div className="flex items-start justify-between gap-2">
               <h2 className="font-semibold">{ev.title}</h2>
               <StatusBadge status={ev.status} />

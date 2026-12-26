@@ -40,7 +40,7 @@ app.use(
 app.use(cookieParser());
 
 // 4. JSON body parsing
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 // 5. Structured HTTP request logging with redaction
 app.use(pinoHttp({ logger }));

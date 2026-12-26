@@ -21,6 +21,11 @@ export default function Notifications() {
       (await api.get<{ items: Item[]; unread: number }>('/me/notifications')).data,
   });
 
+    const posters = useQuery({
+    queryKey: ['notification-posters', user?.id],
+    queryFn: async () =>
+      (await api.get<Record<string, string>>('/me/notifications/posters')).data,
+  });
   async function mark(path: string) {
     await api.post(`/me/notifications/${path}`);
     await client.invalidateQueries({ queryKey: key });
@@ -46,6 +51,13 @@ export default function Notifications() {
           key={n.id}
           className={`rounded-lg shadow p-4 ${n.readAt ? 'bg-white' : 'bg-blue-50'}`}
         >
+                    {posters.data?.[n.payload.link?.split('/')[2] ?? ''] && (
+            <img
+              src={posters.data[n.payload.link?.split('/')[2] ?? '']}
+              alt=""
+              className="w-20 h-20 object-cover rounded float-right ml-3"
+            />
+          )}
           <p>{n.payload.message}</p>
           <p className="text-xs text-gray-500">{formatIst(n.createdAt)}</p>
           <div className="flex gap-4 text-sm text-blue-600 mt-1">

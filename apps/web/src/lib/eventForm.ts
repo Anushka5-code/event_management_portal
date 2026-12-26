@@ -12,6 +12,9 @@ export function istInputToIso(value: string): string {
 export interface EventFormValues {
   title: string;
   description: string;
+  rules: string;
+  conditions: string;
+  poster: string; // JPEG data URL, empty means no poster
   venue: string;
   startsAt: string; // IST, "YYYY-MM-DDTHH:mm"
   endsAt: string;
@@ -26,6 +29,9 @@ export interface EventFormValues {
 export const emptyEventForm: EventFormValues = {
   title: '',
   description: '',
+  rules: '',
+  conditions: '',
+  poster: '',
   venue: '',
   startsAt: '',
   endsAt: '',
@@ -40,6 +46,9 @@ export const emptyEventForm: EventFormValues = {
 export interface EventForForm {
   title: string;
   description: string;
+  rules?: string | null;
+  conditions?: string | null;
+  poster?: string | null;
   venue: string;
   startsAt: string;
   endsAt: string;
@@ -55,6 +64,9 @@ export function fromEvent(ev: EventForForm): EventFormValues {
   return {
     title: ev.title,
     description: ev.description,
+    rules: ev.rules ?? '',
+    conditions: ev.conditions ?? '',
+    poster: ev.poster ?? '',
     venue: ev.venue,
     startsAt: isoToIstInput(ev.startsAt),
     endsAt: isoToIstInput(ev.endsAt),
@@ -72,6 +84,9 @@ export function toPayload(v: EventFormValues, includeFlags: boolean) {
   const base = {
     title: v.title.trim(),
     description: v.description.trim(),
+    rules: v.rules.trim(),
+    conditions: v.conditions.trim(),
+    poster: v.poster || null,
     venue: v.venue.trim(),
     startsAt: istInputToIso(v.startsAt),
     endsAt: istInputToIso(v.endsAt),
