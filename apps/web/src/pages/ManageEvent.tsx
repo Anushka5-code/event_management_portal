@@ -107,7 +107,7 @@ export default function ManageEvent() {
 
   const st = ev.status;
   const isOwner = ev.myRole === 'OWNER';
-   const canAct = isOwner || isAdmin;
+  const canAct = isOwner || isAdmin;
   const runsEvent =
     ev.isApprover &&
     ['PUBLISHED', 'REGISTRATION_CLOSED', 'COMPLETED', 'CERTIFICATES_ISSUED'].includes(st);
@@ -126,6 +126,10 @@ export default function ManageEvent() {
   const approvals = ev.approvals ?? [];
   const latest = approvals.length > 0 ? approvals[approvals.length - 1] : null;
 
+  function submitForApproval() {
+    run({ method: 'post', url: `/events/${id}/submit`, ok: 'Submitted for approval.' });
+  }
+
   return (
     <div className="space-y-6 max-w-3xl">
       <div className="flex items-center justify-between">
@@ -140,7 +144,7 @@ export default function ManageEvent() {
         <StatusBadge status={st} />
       </div>
 
-                  <div className="flex flex-wrap gap-4 text-sm">
+      <div className="flex flex-wrap gap-4 text-sm">
         {canRun && (
           <Link to={`/events/${id}/attendance`} className="text-blue-600 font-medium">
             Registrations and attendance
@@ -166,17 +170,21 @@ export default function ManageEvent() {
         {editing ? (
           <EventForm
             initial={fromEvent(ev)}
-            submitLabel="Save changes"
+            submitLabel={st === 'DRAFT' ? 'Save draft' : 'Save changes'}
+            showApproval={canSubmit}
             busy={act.isPending}
             error={null}
             onCancel={() => setEditing(false)}
-            onSubmit={(values) =>
+            onSubmit={(values, forApproval) =>
               run({
                 method: 'patch',
                 url: `/events/${id}`,
                 data: toPayload(values, canAct),
                 ok: st === 'REJECTED' ? 'Saved. The event is a draft again. Submit it when ready.' : 'Event saved.',
-                after: () => setEditing(false),
+                after: () => {
+                  setEditing(false);
+                  if (forApproval) submitForApproval();
+                },
               })
             }
           />
@@ -204,9 +212,9 @@ export default function ManageEvent() {
 
         <p className="text-sm text-gray-700">
           {latest === null
-            ? 'No faculty approver is assigned yet.'
+            ? 'No approver is assigned yet.'
             : latest.decision === 'PENDING'
-              ? 'A faculty approver is assigned. Waiting for a decision.'
+              ? 'An approver is assigned. Waiting for a decision.'
               : latest.decision === 'APPROVED'
                 ? 'Approved.'
                 : 'Rejected. Edit the event and submit it again.'}
@@ -216,7 +224,7 @@ export default function ManageEvent() {
           <div className="flex gap-2">
             <input
               type="email"
-              placeholder="Approver email (must be a faculty member)"
+              placeholder="Approver email (admin if faculty created the event)"
               value={approverEmail}
               onChange={(e) => setApproverEmail(e.target.value)}
               className="flex-1 border rounded px-3 py-2 text-sm"
@@ -239,14 +247,14 @@ export default function ManageEvent() {
           </div>
         )}
         {!canAssign && st === 'DRAFT' && latest === null && (
-          <p className="text-xs text-gray-500">Ask an Admin to assign a faculty approver.</p>
+          <p className="text-xs text-gray-500">Ask an Admin to assign an approver.</p>
         )}
 
         <div className="flex flex-wrap gap-3">
-          {canSubmit && (
+          {canSubmit && !editing && (
             <button
               disabled={act.isPending}
-              onClick={() => run({ method: 'post', url: `/events/${id}/submit`, ok: 'Submitted for approval.' })}
+              onClick={submitForApproval}
               className="bg-blue-600 text-white rounded px-4 py-2 text-sm disabled:opacity-50"
             >
               Submit for approval
@@ -304,7 +312,7 @@ export default function ManageEvent() {
                 <div className="font-medium">{m.name}</div>
                 <div className="text-gray-500">{m.email} · {m.role.toLowerCase()}</div>
               </div>
-                            {canManageTeam && m.role !== 'OWNER' && (
+              {canManageTeam && m.role !== 'OWNER' && (
                 <div className="flex gap-2">
                   <button
                     disabled={act.isPending}

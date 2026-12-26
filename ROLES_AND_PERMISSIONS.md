@@ -72,6 +72,8 @@ The portal uses a **two-level role model**. A person never has a single fixed "s
 - **Public verification shows only** name, event, date, and status (valid or revoked). Never email or roll number.
 - **Every role or team change is written to the audit log** (who changed what, for whom, and when).
 
+- **Events created by faculty are approved by an Admin** who is not on the event team.
+
 ### Data Model Notes
 
 - `User` has `roles[]` (`STUDENT`, `FACULTY`, `ADMIN`) and a `canCreateEvents` flag (default `true`).

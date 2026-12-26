@@ -205,8 +205,11 @@ export class EventsService {
       }
       const approver = await tx.user.findUnique({ where: { email: approverEmail } });
       if (!approver || !approver.isActive) throw new NotFound('No active user with this email');
-      if (!approver.roles.includes('FACULTY')) {
-        throw new BadRequest('The approver must have the FACULTY role');
+           // Events created by faculty are approved by an Admin.
+      const creator = await tx.user.findUnique({ where: { id: ctx.event.createdById } });
+      const neededRole = creator?.roles.includes('FACULTY') ? 'ADMIN' : 'FACULTY';
+      if (!approver.roles.includes(neededRole)) {
+        throw new BadRequest(`The approver of this event must have the ${neededRole} role`);
       }
       if (ctx.team.some((t) => t.userId === approver.id)) {
         throw new Conflict('A team member cannot be the approver of this event');
@@ -229,6 +232,8 @@ export class EventsService {
         entityId: eventId,
         meta: { approverId: approver.id },
       });
+            await notify(tx, [approver.id], 'approver:assign',
+        `You are the approver for "${ctx.event.title}"`, `/events/${eventId}/manage`);
       return { eventId, approverId: approver.id, approverEmail: approver.email };
     });
   }

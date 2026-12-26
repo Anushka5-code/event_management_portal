@@ -7,13 +7,22 @@ interface Props {
   submitLabel: string;
   busy: boolean;
   error: string | null;
-  onSubmit: (values: EventFormValues) => void;
+  onSubmit: (values: EventFormValues, forApproval: boolean) => void;
+  showApproval?: boolean;
   onCancel?: () => void;
 }
 
 const field = 'w-full border rounded px-3 py-2 text-sm';
 
-export default function EventForm({ initial, submitLabel, busy, error, onSubmit, onCancel }: Props) {
+export default function EventForm({
+  initial,
+  submitLabel,
+  busy,
+  error,
+  onSubmit,
+  showApproval,
+  onCancel,
+}: Props) {
   const [v, setV] = useState<EventFormValues>(initial ?? emptyEventForm);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -55,7 +64,8 @@ export default function EventForm({ initial, submitLabel, busy, error, onSubmit,
       setLocalError('Activity points must be a whole number from 0 to 100.');
       return;
     }
-    onSubmit(v);
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    onSubmit(v, submitter?.getAttribute('data-approval') === 'yes');
   }
 
   const shown = localError ?? error;
@@ -124,10 +134,15 @@ export default function EventForm({ initial, submitLabel, busy, error, onSubmit,
         </label>
       </div>
 
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={busy} className="bg-blue-600 text-white rounded px-4 py-2 text-sm disabled:opacity-50">
           {busy ? 'Saving…' : submitLabel}
         </button>
+        {showApproval && (
+          <button type="submit" data-approval="yes" disabled={busy} className="bg-green-600 text-white rounded px-4 py-2 text-sm disabled:opacity-50">
+            Submit for approval
+          </button>
+        )}
         {onCancel && (
           <button type="button" onClick={onCancel} className="border rounded px-4 py-2 text-sm">
             Cancel

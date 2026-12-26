@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import Clock from './Clock';
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
@@ -24,7 +25,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen flex bg-gray-50">
-      <aside className="w-56 bg-white border-r p-4 flex flex-col">
+           <aside className="w-56 shrink-0 bg-white border-r p-4 flex flex-col sticky top-0 h-screen overflow-y-auto">
         <div className="text-lg font-semibold mb-6">Event Portal</div>
 
         <nav className="space-y-1 flex-1">
@@ -33,6 +34,9 @@ export default function AppLayout() {
           </NavLink>
           <NavLink to="/events" className={linkClass}>
             Events
+          </NavLink>
+          <NavLink to="/hackathons" className={linkClass}>
+            Hackathons
           </NavLink>
                     <NavLink to="/certificates" className={linkClass}>
             My certificates
@@ -74,7 +78,8 @@ export default function AppLayout() {
         </div>
       </aside>
 
-      <main className="flex-1 p-6">
+            <main className="flex-1 min-w-0 p-6">
+        <Clock />
         <Outlet />
       </main>
     </div>
