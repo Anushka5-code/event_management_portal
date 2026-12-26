@@ -13,11 +13,11 @@ Current state (before this list): Phase 1 to 5 backend built, all screens built,
 ## Group 0: Finish what is already built
 
 - [ ] **T0.1 Fix failed browser test steps.** Send me the list of failed steps, and I fix them first. *Needs from you: the failed step numbers, or "none failed".*
-- [ ] **T0.2 Commit and push** the current working state before any new work starts.
+- [x] **T0.2 Commit and push** the current working state before any new work starts.
 
 ## Group 1: Fixes and rule changes (small, do first)
 
-- [ ] **T1.1 Time shows wrongly (AM/PM and minutes).** From you.
+- [x] **T1.1 Time shows wrongly (AM/PM and minutes).** From you.
   - Add a line under every time box that shows exactly what will be saved, for example "10 Feb 2027, 8:30 PM IST".
   - Show the same time format on the event page and Manage page.
   - *Needs from you: one example. What you picked, and what the event page showed.*
@@ -25,13 +25,13 @@ Current state (before this list): Phase 1 to 5 backend built, all screens built,
   - First find which case it is: (a) the organizer's own certificate is missing in My certificates, (b) the list of organizer certificates is not visible to the organizer or faculty, (c) the faculty approver gets no certificate and cannot open the Certificates page.
   - Then fix it and add a link on the Manage page for everyone who is allowed.
   - *Needs from you: which case (a), (b) or (c).*
-- [ ] **T1.3 Faculty approver gets the organizer's powers as a backup.** From you. This is a rule change.
+- [x] **T1.3 Faculty approver gets the organizer's powers as a backup.** From you. This is a rule change.
   - The assigned faculty can edit, submit, cancel and complete the event, mark attendance, import CSV, generate and revoke certificates, and see registrations and feedback.
   - Update `can()` and `canDetailed()`, the unit tests, and `ROLES_AND_PERMISSIONS.md`.
   - Every action done by the faculty in this way is written to the audit log.
   - *Needs from you: `packages/shared/src/permissions/can.ts` and `ROLES_AND_PERMISSIONS.md`.*
   - Open question: should the faculty still be blocked from joining the team list as a normal member? (My assumption: yes, the faculty stays the approver and is not added to the team.)
-- [ ] **T1.4 The assigned faculty can add, change and remove volunteers.** From you.
+- [x] **T1.4 The assigned faculty can add, change and remove volunteers.** From you.
   - Add volunteers and coordinators, change a member between volunteer and coordinator, and remove members.
   - Needs a "change role" action in the team API and a button on the Manage page.
   - Depends on T1.3.
