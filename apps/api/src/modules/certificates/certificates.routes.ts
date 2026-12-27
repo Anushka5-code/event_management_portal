@@ -10,6 +10,8 @@ export const eventCertificatesRouter = Router();
 eventCertificatesRouter.use(authenticate);
 eventCertificatesRouter.post('/:id/certificates/generate', validate(GenerateCertificatesSchema), C.generate);
 eventCertificatesRouter.get('/:id/certificates', C.listForEvent);
+eventCertificatesRouter.get('/:id/certificate-background', C.getBackground);
+eventCertificatesRouter.put('/:id/certificate-background', C.setBackground);
 
 // Mounted at /certificates
 export const certificatesRouter = Router();

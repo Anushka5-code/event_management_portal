@@ -151,7 +151,7 @@ export class EventsService {
     });
   }
 
-  static async submit(actorId: string, eventId: string) {
+    static async submit(actorId: string, eventId: string) {
     return prisma.$transaction(async (tx) => {
       const actor = await loadActor(tx, actorId);
       const ctx = await loadVisible(tx, eventId, actor);
@@ -161,10 +161,7 @@ export class EventsService {
       if (ctx.event.status !== EventStatus.DRAFT) {
         throw new Conflict('Only draft events can be submitted');
       }
-      if (!ctx.approval) {
-                throw new Conflict('An Admin must assign an approver first');
-      }
-      if (ctx.approval.decision !== ApprovalDecision.PENDING) {
+      if (ctx.approval && ctx.approval.decision !== ApprovalDecision.PENDING) {
         await tx.eventApproval.create({
           data: { eventId, approverId: ctx.approval.approverId, decision: ApprovalDecision.PENDING },
         });
@@ -180,13 +177,17 @@ export class EventsService {
         entity: 'Event',
         entityId: eventId,
       });
-      await notify(
-        tx,
-        [ctx.approval.approverId],
-        'event:submitted',
-        `"${ctx.event.title}" is waiting for your approval`,
-        '/approvals',
-      );
+      if (ctx.approval) {
+        await notify(tx, [ctx.approval.approverId], 'event:submitted',
+          `"${ctx.event.title}" is waiting for your approval`, '/approvals');
+      } else {
+        const admins = await tx.user.findMany({
+          where: { roles: { has: 'ADMIN' }, isActive: true },
+          select: { id: true },
+        });
+        await notify(tx, admins.map((a) => a.id), 'event:needs-approver',
+          `"${ctx.event.title}" needs an approver`, `/events/${eventId}/manage`);
+      }
       return updated;
     });
   }
@@ -208,7 +209,7 @@ export class EventsService {
       }
       const approver = await tx.user.findUnique({ where: { email: approverEmail } });
       if (!approver || !approver.isActive) throw new NotFound('No active user with this email');
-           // Events created by faculty are approved by an Admin.
+      // Events created by faculty are approved by an Admin.
       const creator = await tx.user.findUnique({ where: { id: ctx.event.createdById } });
       const neededRole = creator?.roles.includes('FACULTY') ? 'ADMIN' : 'FACULTY';
       if (!approver.roles.includes(neededRole)) {
@@ -235,8 +236,12 @@ export class EventsService {
         entityId: eventId,
         meta: { approverId: approver.id },
       });
-            await notify(tx, [approver.id], 'approver:assign',
-        `You are the approver for "${ctx.event.title}"`, `/events/${eventId}/manage`);
+      const waiting = st === EventStatus.PENDING_APPROVAL;
+      await notify(tx, [approver.id], 'approver:assign',
+        waiting
+          ? `"${ctx.event.title}" is waiting for your approval`
+          : `You are the approver for "${ctx.event.title}"`,
+        waiting ? '/approvals' : `/events/${eventId}/manage`);
       return { eventId, approverId: approver.id, approverEmail: approver.email };
     });
   }

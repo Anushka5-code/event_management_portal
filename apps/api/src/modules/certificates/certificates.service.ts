@@ -11,7 +11,14 @@ import logger from '../../common/logger';
 import { BadRequest, Conflict, Forbidden, NotFound } from '../../common/errors';
 import { writeAuditLog } from '../../common/audit';
 import { canSeeEvent, loadActor, loadContext } from '../events/events.service';
-import { readCertificate, renderCertificate, storeCertificate } from '../../integrations/pdf';
+import {
+  readCertificate,
+  renderCertificate,
+  storeCertificate,
+  readTemplate,
+  saveTemplate,
+  removeCertificate,
+} from '../../integrations/pdf';
 import { notify } from '../../common/notify';
 
 const newCode = () => randomBytes(12).toString('base64url'); // 16 characters
@@ -27,6 +34,7 @@ export async function renderPending(eventId: string): Promise<void> {
   });
   for (const c of certs) {
     const buf = await renderCertificate({
+      eventId,
       code: c.code,
       type: c.type,
       name: c.user.name,
@@ -135,12 +143,42 @@ export class CertificatesService {
         entityId: eventId,
         meta: { created: created.count, total: items.length },
       });
-            await notify(tx, newUserIds, 'certificate:generate',
+      await notify(tx, newUserIds, 'certificate:generate',
         `Your certificate for "${ctx.event.title}" is ready`, '/certificates');
       return { created: created.count, total: items.length, skipped: items.length - created.count };
     });
     kick(eventId);
     return result;
+  }
+
+  private static async assertCanDesign(actorId: string, eventId: string) {
+    const actor = await loadActor(prisma, actorId);
+    const ctx = await loadContext(prisma, eventId, actor);
+    if (!can(actor, Actions.CERTIFICATE_GENERATE, ctx.resource)) {
+      throw new Forbidden('You cannot change the certificate design');
+    }
+  }
+
+  static async getBackground(actorId: string, eventId: string) {
+    await CertificatesService.assertCanDesign(actorId, eventId);
+    const data = await readTemplate(eventId);
+    return { image: data ? `data:image/jpeg;base64,${data.toString('base64')}` : null };
+  }
+
+  static async setBackground(actorId: string, eventId: string, image: unknown) {
+    await CertificatesService.assertCanDesign(actorId, eventId);
+    const prefix = 'data:image/jpeg;base64,';
+    let data: Buffer | null = null;
+    if (image !== null) {
+      if (typeof image !== 'string' || !image.startsWith(prefix)) {
+        throw new BadRequest('Upload a JPG or PNG image');
+      }
+      data = Buffer.from(image.slice(prefix.length), 'base64');
+    }
+    await saveTemplate(eventId, data);
+    // Old PDFs use the old design, so they are made again on the next download.
+    const certs = await prisma.certificate.findMany({ where: { eventId }, select: { code: true } });
+    await Promise.all(certs.map((c) => removeCertificate(c.code)));
   }
 
   static async listForEvent(actorId: string, eventId: string) {
@@ -194,7 +232,7 @@ export class CertificatesService {
         entityId: certId,
         meta: { reason, type: cert.type, userId: cert.userId },
       });
-            await notify(tx, [cert.userId], 'certificate:revoke',
+      await notify(tx, [cert.userId], 'certificate:revoke',
         `Your certificate for "${ctx.event.title}" was revoked: ${reason}`, '/certificates');
       return { id: updated.id, status: updated.status };
     });
@@ -233,7 +271,7 @@ export class CertificatesService {
         entityId: certId,
         meta: { type: cert.type, userId: cert.userId },
       });
-            await notify(tx, [cert.userId], 'certificate:reissue',
+      await notify(tx, [cert.userId], 'certificate:reissue',
         `Your certificate for "${ctx.event.title}" was reissued`, '/certificates');
       return { id: updated.id, code: updated.code, status: updated.status, eventId: cert.eventId };
     });
@@ -297,6 +335,7 @@ export class CertificatesService {
     let buffer = await readCertificate(cert.code);
     if (!buffer) {
       buffer = await renderCertificate({
+        eventId: cert.eventId,
         code: cert.code,
         type: cert.type,
         name: cert.user.name,

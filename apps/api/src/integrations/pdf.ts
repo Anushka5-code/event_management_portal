@@ -1,7 +1,7 @@
 import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
 import path from 'path';
-import { mkdir, readFile, writeFile } from 'fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'fs/promises';
 import { env } from '../config/env';
 
 export type CertData = {
@@ -11,6 +11,7 @@ export type CertData = {
   eventTitle: string;
   eventDate: Date;
   venue: string;
+  eventId: string;
 };
 
 const TITLES: Record<string, string> = {
@@ -46,7 +47,30 @@ export async function readCertificate(code: string): Promise<Buffer | null> {
     return null;
   }
 }
+const TEMPLATE_DIR = path.resolve(process.cwd(), 'storage', 'templates');
 
+function templateFor(eventId: string): string {
+  if (!/^[A-Za-z0-9_-]+$/.test(eventId)) throw new Error('Bad event id');
+  return path.join(TEMPLATE_DIR, `${eventId}.jpg`);
+}
+
+export async function readTemplate(eventId: string): Promise<Buffer | null> {
+  try {
+    return await readFile(templateFor(eventId));
+  } catch {
+    return null;
+  }
+}
+
+export async function saveTemplate(eventId: string, data: Buffer | null): Promise<void> {
+  if (!data) return rm(templateFor(eventId), { force: true });
+  await mkdir(TEMPLATE_DIR, { recursive: true });
+  await writeFile(templateFor(eventId), data);
+}
+
+export async function removeCertificate(code: string): Promise<void> {
+  await rm(fileFor(code), { force: true });
+}
 export async function renderCertificate(d: CertData): Promise<Buffer> {
   const verifyUrl = `${env.FRONTEND_URL}/verify/${d.code}`;
   const qr = await QRCode.toBuffer(verifyUrl, { width: 220, margin: 1 });
@@ -67,7 +91,25 @@ export async function renderCertificate(d: CertData): Promise<Buffer> {
 
   const W = doc.page.width;
   const H = doc.page.height;
-
+  
+    // With an uploaded design, print only the details on top of it.
+  const template = await readTemplate(d.eventId);
+  if (template) {
+    doc.image(template, 0, 0, { width: W, height: H });
+    const line = (text: string, y: number, size: number) =>
+      doc.fillColor('#111827').fontSize(size).text(text, 80, y, { width: W - 160, align: 'center' });
+    doc.font('Helvetica-Bold');
+    line(d.name, 250, 30);
+    doc.font('Helvetica');
+    line(LINES[d.type] ?? 'took part in', 300, 14);
+    line(d.eventTitle, 325, 20);
+    line(`held at ${d.venue} on ${date}`, 360, 12);
+    doc.rect(W - 135, H - 135, 90, 90).fill('white');
+    doc.image(qr, W - 130, H - 130, { width: 80 });
+    doc.fillColor('#111827').fontSize(8).text(`Code: ${d.code}`, 45, H - 40, { lineBreak: false });
+    doc.end();
+    return done;
+  }
   doc.rect(20, 20, W - 40, H - 40).lineWidth(3).stroke('#1e3a8a');
   doc.rect(30, 30, W - 60, H - 60).lineWidth(1).stroke('#93c5fd');
 

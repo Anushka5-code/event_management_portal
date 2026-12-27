@@ -39,4 +39,11 @@ export const CertificatesController = {
     res.setHeader('Cache-Control', 'no-store');
     res.json(await CertificatesService.verify(req.params.code));
   }),
+  getBackground: handle(async (req, res) => {
+    res.json(await CertificatesService.getBackground(uid(req), req.params.id));
+  }),
+  setBackground: handle(async (req, res) => {
+    await CertificatesService.setBackground(uid(req), req.params.id, req.body.image);
+    res.status(204).end();
+  }),
 };

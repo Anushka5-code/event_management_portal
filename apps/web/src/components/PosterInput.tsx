@@ -1,7 +1,7 @@
 // Shrinks the chosen image so it is small enough to save.
-async function toJpeg(file: File): Promise<string> {
+export async function toJpeg(file: File, max = 900): Promise<string> {
   const image = await createImageBitmap(file);
-  const scale = Math.min(1, 900 / Math.max(image.width, image.height));
+  const scale = Math.min(1, max / Math.max(image.width, image.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(image.width * scale);
   canvas.height = Math.round(image.height * scale);

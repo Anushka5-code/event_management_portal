@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { errorMessage, formatIst, type EventDetailData } from '../lib/utils';
 import StatusBadge from '../components/StatusBadge';
+import CertificateBackground from '../components/CertificateBackground';
 
 interface CertRow {
   id: string;
@@ -200,7 +201,7 @@ export default function EventCertificates() {
           {message.text}
         </p>
       )}
-
+      <CertificateBackground eventId={id} />
       <div className="bg-white rounded-lg shadow p-6 space-y-3">
         <h2 className="font-semibold">Generate certificates</h2>
         {completed ? (

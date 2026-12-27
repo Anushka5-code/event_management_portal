@@ -10,8 +10,14 @@ export default function CreateEvent() {
   const qc = useQueryClient();
 
   const create = useMutation({
-    mutationFn: async (v: EventFormValues) =>
-      (await api.post<{ id: string }>('/events', toPayload(v, true))).data,
+    mutationFn: async ({ v, forApproval }: { v: EventFormValues; forApproval: boolean }) => {
+      const { data } = await api.post<{ id: string }>('/events', toPayload(v, true));
+      if (forApproval) {
+        // If this fails, the event stays saved as a draft and can be submitted from Manage.
+        await api.post(`/events/${data.id}/submit`).catch(() => undefined);
+      }
+      return data;
+    },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ['events'] });
       qc.invalidateQueries({ queryKey: ['organizing'] });
@@ -26,15 +32,15 @@ export default function CreateEvent() {
       </Link>
       <h1 className="text-2xl font-semibold">Create event</h1>
       <p className="text-sm text-gray-600">
-        The event starts as a draft. An Admin assigns a faculty approver, then you submit it for
-        approval.
+        Save a draft to finish later, or submit it for approval. An Admin assigns the approver.
       </p>
       <div className="bg-white rounded-lg shadow p-6">
         <EventForm
-          submitLabel="Create draft"
+          submitLabel="Save draft"
+          showApproval
           busy={create.isPending}
           error={create.isError ? errorMessage(create.error) : null}
-          onSubmit={(v) => create.mutate(v)}
+          onSubmit={(v, forApproval) => create.mutate({ v, forApproval })}
         />
       </div>
     </div>
