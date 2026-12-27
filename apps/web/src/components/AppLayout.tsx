@@ -37,6 +37,9 @@ export default function AppLayout() {
           <NavLink to="/profile" className={linkClass}>
             My profile
           </NavLink>
+          <NavLink to="/activity" className={linkClass}>
+  Activity log
+</NavLink>
           {user?.canCreateEvents && (
             <NavLink to="/events/new" className={linkClass}>
               Create event

@@ -341,7 +341,7 @@ export default function Admin() {
           Users
         </button>
         <button role="tab" aria-selected={tab === 'audit'} className={tabClass('audit')} onClick={() => setTab('audit')}>
-          Audit log
+          Activity Log
         </button>
       </div>
 

@@ -26,6 +26,7 @@ import VerifyCertificate from './pages/VerifyCertificate';
 import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
 import Hackathons from './pages/Hackathons';
+import Activity from './pages/Activity';
 
 function Loading() {
   return (
@@ -87,6 +88,7 @@ export default function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/admin" element={<Admin />} />
                <Route path="/hackathons" element={<Hackathons />} />
+               <Route path="/activity" element={<Activity />} />
               </Route>
             </Route>
 

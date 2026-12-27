@@ -44,3 +44,28 @@ meRouter.get('/approving', authenticate, async (req, res, next) => {
     next(err);
   }
 });
+// My latest 100 actions, newest first.
+meRouter.get('/activity', authenticate, async (req, res, next) => {
+  try {
+    const rows = await prisma.auditLog.findMany({
+      where: { actorId: req.user!.id },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+    const events = await prisma.event.findMany({
+      where: { id: { in: rows.filter((r) => r.entity === 'Event').map((r) => r.entityId) } },
+      select: { id: true, title: true },
+    });
+    const titles = new Map(events.map((e) => [e.id, e.title]));
+    res.json(
+      rows.map((r) => ({
+        id: r.id,
+        action: r.action,
+        detail: titles.get(r.entityId) ?? r.entity,
+        createdAt: r.createdAt,
+      })),
+    );
+  } catch (err) {
+    next(err);
+  }
+});
