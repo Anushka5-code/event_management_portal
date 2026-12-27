@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 import { z } from 'zod';
 
@@ -13,6 +12,8 @@ const schema = z.object({
   SMTP_HOST: z.string().min(1),
   SMTP_PORT: z.coerce.number().default(1025),
   SMTP_FROM: z.string().email(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(), 
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 });
 

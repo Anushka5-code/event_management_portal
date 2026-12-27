@@ -2,11 +2,12 @@ import nodemailer from 'nodemailer';
 import { env } from '../config/env';
 import logger from './logger';
 
-const transport = nodemailer.createTransport({
+  const transport = nodemailer.createTransport({
   host: env.SMTP_HOST,
   port: env.SMTP_PORT,
-  // Mailpit in dev has no auth. For production, configure AUTH via additional env vars.
   secure: false,
+  // Mailpit needs no login. Gmail needs SMTP_USER and SMTP_PASS.
+  auth: env.SMTP_USER && env.SMTP_PASS ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
 });
 
 interface MailOptions {
