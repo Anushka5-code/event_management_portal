@@ -21,7 +21,7 @@ Current state (before this list): Phase 1 to 5 backend built, all screens built,
   - Add a line under every time box that shows exactly what will be saved, for example "10 Feb 2027, 8:30 PM IST".
   - Show the same time format on the event page and Manage page.
   - *Needs from you: one example. What you picked, and what the event page showed.*
-- [ ] **T1.2 Organizer and faculty cannot see certificates.** From you.
+- [x] **T1.2 Organizer and faculty cannot see certificates.** From you.
   - First find which case it is: (a) the organizer's own certificate is missing in My certificates, (b) the list of organizer certificates is not visible to the organizer or faculty, (c) the faculty approver gets no certificate and cannot open the Certificates page.
   - Then fix it and add a link on the Manage page for everyone who is allowed.
   - *Needs from you: which case (a), (b) or (c).*
@@ -35,10 +35,10 @@ Current state (before this list): Phase 1 to 5 backend built, all screens built,
   - Add volunteers and coordinators, change a member between volunteer and coordinator, and remove members.
   - Needs a "change role" action in the team API and a button on the Manage page.
   - Depends on T1.3.
-- [ ] **T1.5 Roll number and profile page.** From me.
+- [x] **T1.5 Roll number and profile page.** From me.
   - Add a roll number field to registration and a profile page to edit name, roll number, department and year.
   - After this, a CSV with a `rollNo` column works.
-- [ ] **T1.6 "Registration closed" status.** From me.
+- [x] **T1.6 "Registration closed" status.** From me.
   - Set the status automatically when the deadline passes, or when the event starts, so the badge is correct.
 
 ## Group 2: Notifications (email and in-app)
@@ -121,6 +121,28 @@ Current state (before this list): Phase 1 to 5 backend built, all screens built,
 - [ ] **T7.2 Report figures.** Architecture diagram, event flow chart, database diagram, and the screen figures. Screen figures must be real screenshots of the working app, or clearly marked as "design mockups".
 - [ ] **T7.3 Implementation slide** and the demo script, updated after the new features.
 
+
+## Group 8: Additions
+
+### Quick fixes (next)
+- [x] **A1** Notify the approver (in-app and email) when the admin assigns them.
+- [x] **A2** Sidebar stays fixed while scrolling.
+- [x] **A3** Day, date and time at the top right of every page.
+- [x] **A4** "Save draft" button beside "Submit for approval".
+- [x] **A5** Faculty-created events are approved by the admin.
+- [x] **A6** Static "Hackathons" page in the menu: coming soon.
+
+### Features (after quick fixes, in this order)
+- [ ] **A7** Event poster, rules and details, and conditions. Visible to participants, approver and admin.
+- [ ] **A8** Poster thumbnails on the Events page and in notifications.
+- [ ] **A9** Upload a certificate background per event (with T3.3).
+- [ ] **A10** My profile for student, faculty and admin. Students see participant and organizer sections (extends T1.5).
+- [ ] **A11** My certificates in two lists: participant/winner and organizer/volunteer.
+- [ ] **A12** Activity log with details and time for every user. Admin sees all (replaces "Audit log").
+
+### Before the demo
+- [ ] **A13** Real email sending.
+- [ ] **A14** Light and dark mode (after the new screens, so it is done once).
 ---
 
 ## Suggested order

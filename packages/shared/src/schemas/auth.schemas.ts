@@ -8,6 +8,8 @@ export const RegisterSchema = z.object({
   email: z.string().email(),
   password: passwordField,
   rollNo: rollNoField.optional(),
+  departmentId: z.string().optional(),
+  year: z.number().int().min(1).max(4).optional(),
 });
 
 export const VerifyEmailSchema = z.object({
@@ -35,9 +37,11 @@ export const ResetPasswordSchema = z.object({
 
 export const UpdateProfileSchema = z.object({
   name: z.string().min(1).optional(),
-    rollNo: rollNoField.optional(),
+  rollNo: rollNoField.optional(),
   departmentId: z.string().optional(),
   year: z.number().int().positive().optional(),
+  avatar: z.string().startsWith('data:image/jpeg;base64,').max(200000).nullable().optional(),
+  bio: z.string().trim().max(160).optional(),
 });
 
 export type RegisterInput = z.infer<typeof RegisterSchema>;
