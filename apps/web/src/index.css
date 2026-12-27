@@ -1,3 +1,14 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+.dark { color-scheme: dark; }
+.dark body, .dark .bg-gray-50 { background-color: #111827; color: #e5e7eb; }
+.dark .bg-white { background-color: #1f2937; color: #e5e7eb; }
+.dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700 { color: #e5e7eb; }
+.dark .text-gray-600, .dark .text-gray-500 { color: #9ca3af; }
+.dark .text-blue-600, .dark .text-blue-700 { color: #93c5fd; }
+.dark .bg-blue-50 { background-color: #1e3a5f; }
+.dark .hover\:bg-gray-100:hover { background-color: #374151; }
+.dark input, .dark select, .dark textarea { background-color: #111827; color: #e5e7eb; }
+.dark .border, .dark .border-r, .dark .border-t, .dark input, .dark select,
+.dark textarea, .dark .divide-y > * { border-color: #374151; }

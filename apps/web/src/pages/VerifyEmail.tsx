@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
+import { errorMessage } from '../lib/utils';
 
 type Status = 'loading' | 'success' | 'error';
 
@@ -9,9 +10,9 @@ export default function VerifyEmail() {
   const token = params.get('token');
 
   const [status, setStatus] = useState<Status>(token ? 'loading' : 'error');
+  const [reason, setReason] = useState('The link has no token.');
 
-  // A verification token works only once. React StrictMode runs effects twice
-  // in development, so this guard makes sure we send the request only once.
+  // A token works only once, so send the request only once.
   const sent = useRef(false);
 
   useEffect(() => {
@@ -21,7 +22,10 @@ export default function VerifyEmail() {
     api
       .post('/auth/verify-email', { token })
       .then(() => setStatus('success'))
-      .catch(() => setStatus('error'));
+      .catch((err) => {
+        setReason(errorMessage(err));
+        setStatus('error');
+      });
   }, [token]);
 
   return (
@@ -41,10 +45,9 @@ export default function VerifyEmail() {
 
         {status === 'error' && (
           <>
-            <h1 className="text-2xl font-semibold">Link not valid</h1>
-            <p className="text-sm text-gray-700">
-              This link is invalid, already used, or expired. Log in to get a new link.
-            </p>
+            <h1 className="text-2xl font-semibold">Could not verify</h1>
+            <p className="text-sm text-red-600">{reason}</p>
+            <p className="text-sm text-gray-700">Only the newest email link works.</p>
             <Link to="/login" className="block text-blue-600 text-sm">
               Back to log in
             </Link>

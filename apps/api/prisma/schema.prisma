@@ -74,6 +74,8 @@ model User {
   passwordHash    String
   rollNo          String?      @unique
   departmentId    String?
+  avatar          String?
+  bio             String?
   department      Department?  @relation(fields: [departmentId], references: [id])
   year            Int?
   roles           GlobalRole[] @default([STUDENT])

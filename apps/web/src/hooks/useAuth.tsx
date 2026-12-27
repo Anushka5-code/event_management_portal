@@ -19,14 +19,19 @@ export interface AuthUser {
   canCreateEvents: boolean;
   departmentId: string | null;
   year: number | null;
+  avatar?: string | null;
+  bio?: string | null;
 }
-
+export interface SignupDetails {
+  rollNo?: string;
+  departmentId?: string;
+  year?: number;
+}
 interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string, rollNo?: string) => Promise<void>;
-  updateUser: (user: AuthUser) => void;
+  register: (name: string, email: string, password: string, details?: SignupDetails) => Promise<void>;  updateUser: (user: AuthUser) => void;
   logout: () => Promise<void>;
 }
 
@@ -76,9 +81,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(me.data);
   }, []);
 
-  const register = useCallback(
-    async (name: string, email: string, password: string, rollNo?: string) => {
-      await api.post('/auth/register', { name, email, password, rollNo });
+    const register = useCallback(
+    async (name: string, email: string, password: string, details?: SignupDetails) => {
+      await api.post('/auth/register', { name, email, password, ...details });
     },
     [],
   );

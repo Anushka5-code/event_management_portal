@@ -15,6 +15,24 @@ import logger from '../../common/logger';
 import { signAccessToken } from '../../common/jwt';
 import { writeAuditLog } from '../../common/audit';
 
+type UserRow = NonNullable<Awaited<ReturnType<typeof prisma.user.findUnique>>>;
+
+// The fields of a user that the frontend is allowed to see.
+function toProfile(u: UserRow) {
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    rollNo: u.rollNo,
+    roles: u.roles,
+    canCreateEvents: u.canCreateEvents,
+    departmentId: u.departmentId,
+    year: u.year,
+    avatar: u.avatar,
+    bio: u.bio,
+  };
+}
+
 export class AuthService {
   static async register(input: RegisterInput): Promise<{ message: string }> {
     // 1. Validate email domain
@@ -27,10 +45,11 @@ export class AuthService {
     if (existing) {
       throw new Conflict('Email already registered');
     }
-if (input.rollNo) {
+    if (input.rollNo) {
       const sameRoll = await prisma.user.findUnique({ where: { rollNo: input.rollNo } });
       if (sameRoll) throw new Conflict('Roll number already in use');
     }
+
     // 3. Hash password
     const passwordHash = await hashPassword(input.password);
 
@@ -47,6 +66,8 @@ if (input.rollNo) {
           email: input.email,
           passwordHash,
           rollNo: input.rollNo ?? null,
+          departmentId: input.departmentId,
+          year: input.year,
           roles: ['STUDENT'],
           canCreateEvents: true,
           isActive: true,
@@ -54,12 +75,7 @@ if (input.rollNo) {
       });
 
       await tx.emailVerificationToken.create({
-        data: {
-          userId: user.id,
-          tokenHash,
-          expiresAt,
-          usedAt: null,
-        },
+        data: { userId: user.id, tokenHash, expiresAt, usedAt: null },
       });
     });
 
@@ -71,26 +87,18 @@ if (input.rollNo) {
   }
 
   static async verifyEmail(input: VerifyEmailInput): Promise<{ message: string }> {
-    // 1. Hash the incoming token
     const tokenHash = sha256(input.token);
+    const tokenRecord = await prisma.emailVerificationToken.findUnique({ where: { tokenHash } });
 
-    // 2. Find the token record
-    const tokenRecord = await prisma.emailVerificationToken.findUnique({
-      where: { tokenHash },
-    });
-
-    // 3. Validate token
     if (!tokenRecord || tokenRecord.usedAt !== null || tokenRecord.expiresAt < new Date()) {
       throw new BadRequest('Invalid or expired verification token');
     }
 
-    // 4. Mark token used and verify user in one transaction
     await prisma.$transaction(async (tx) => {
       await tx.emailVerificationToken.update({
         where: { id: tokenRecord.id },
         data: { usedAt: new Date() },
       });
-
       await tx.user.update({
         where: { id: tokenRecord.userId },
         data: { emailVerifiedAt: new Date() },
@@ -109,7 +117,6 @@ if (input.rollNo) {
     const user = await prisma.user.findUnique({ where: { email: input.email } });
 
     // 2. Always run argon2 verify to prevent timing attacks
-    //    Use user.passwordHash if found, DUMMY_HASH if not
     const hash = user?.passwordHash ?? getDummyHash();
     const valid = await verifyPassword(hash, input.password);
 
@@ -134,11 +141,7 @@ if (input.rollNo) {
     const expiresAt = new Date(Date.now() + env.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
 
     await prisma.refreshToken.create({
-      data: {
-        userId: user.id,
-        tokenHash,
-        expiresAt,
-      },
+      data: { userId: user.id, tokenHash, expiresAt },
     });
 
     // 7. Sign access token
@@ -206,11 +209,7 @@ if (input.rollNo) {
       const expiresAt = new Date(now.getTime() + env.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
 
       await tx.refreshToken.create({
-        data: {
-          userId: user.id,
-          tokenHash: newTokenHash,
-          expiresAt,
-        },
+        data: { userId: user.id, tokenHash: newTokenHash, expiresAt },
       });
 
       const accessToken = signAccessToken(user.id);
@@ -238,12 +237,11 @@ if (input.rollNo) {
 
   static async logout(rawToken: string): Promise<void> {
     const tokenHash = sha256(rawToken);
-    const now = new Date();
 
     // Revoke only the matching token; no-op if already revoked or not found
     await prisma.refreshToken.updateMany({
       where: { tokenHash, revokedAt: null },
-      data: { revokedAt: now },
+      data: { revokedAt: new Date() },
     });
   }
 
@@ -263,12 +261,7 @@ if (input.rollNo) {
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
       await prisma.emailVerificationToken.create({
-        data: {
-          userId: user.id,
-          tokenHash,
-          expiresAt,
-          usedAt: null,
-        },
+        data: { userId: user.id, tokenHash, expiresAt, usedAt: null },
       });
 
       // Send verification email
@@ -298,15 +291,8 @@ if (input.rollNo) {
         where: { userId: user.id, usedAt: null },
         data: { usedAt: new Date() },
       });
-
-      // Create the new reset token
       await tx.passwordResetToken.create({
-        data: {
-          userId: user.id,
-          tokenHash,
-          expiresAt,
-          usedAt: null,
-        },
+        data: { userId: user.id, tokenHash, expiresAt, usedAt: null },
       });
     });
 
@@ -320,7 +306,6 @@ if (input.rollNo) {
     const tokenHash = sha256(token);
     const now = new Date();
 
-    // Find the token record
     const tokenRecord = await prisma.passwordResetToken.findUnique({ where: { tokenHash } });
 
     if (!tokenRecord || tokenRecord.usedAt !== null || tokenRecord.expiresAt < now) {
@@ -331,25 +316,16 @@ if (input.rollNo) {
     const passwordHash = await hashPassword(newPassword);
 
     await prisma.$transaction(async (tx) => {
-      // Update the user's password
-      await tx.user.update({
-        where: { id: userId },
-        data: { passwordHash },
-      });
-
-      // Mark the reset token as used
+      await tx.user.update({ where: { id: userId }, data: { passwordHash } });
       await tx.passwordResetToken.update({
         where: { id: tokenRecord.id },
         data: { usedAt: now },
       });
-
       // Revoke all active refresh tokens for the user
       await tx.refreshToken.updateMany({
         where: { userId, revokedAt: null },
         data: { revokedAt: now },
       });
-
-      // Write audit log
       await writeAuditLog({
         tx,
         actorId: userId,
@@ -360,44 +336,13 @@ if (input.rollNo) {
     });
   }
 
-  static async getProfile(userId: string): Promise<{
-    id: string;
-    name: string;
-    email: string;
-    rollNo: string | null;
-    roles: string[];
-    canCreateEvents: boolean;
-    departmentId: string | null;
-    year: number | null;
-  }> {
+  static async getProfile(userId: string) {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new BadRequest('User not found');
-
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      rollNo: user.rollNo,
-      roles: user.roles,
-      canCreateEvents: user.canCreateEvents,
-      departmentId: user.departmentId,
-      year: user.year,
-    };
+    return toProfile(user);
   }
 
-  static async updateProfile(
-    userId: string,
-    input: UpdateProfileInput,
-  ): Promise<{
-    id: string;
-    name: string;
-    email: string;
-    rollNo: string | null;
-    roles: string[];
-    canCreateEvents: boolean;
-    departmentId: string | null;
-    year: number | null;
-  }> {
+  static async updateProfile(userId: string, input: UpdateProfileInput) {
     // Check rollNo uniqueness if provided
     if (input.rollNo !== undefined) {
       const conflict = await prisma.user.findUnique({ where: { rollNo: input.rollNo } });
@@ -413,18 +358,10 @@ if (input.rollNo) {
         ...(input.rollNo !== undefined && { rollNo: input.rollNo }),
         ...(input.departmentId !== undefined && { departmentId: input.departmentId }),
         ...(input.year !== undefined && { year: input.year }),
+        ...(input.avatar !== undefined && { avatar: input.avatar }),
+        ...(input.bio !== undefined && { bio: input.bio }),
       },
     });
-
-    return {
-      id: updated.id,
-      name: updated.name,
-      email: updated.email,
-      rollNo: updated.rollNo,
-      roles: updated.roles,
-      canCreateEvents: updated.canCreateEvents,
-      departmentId: updated.departmentId,
-      year: updated.year,
-    };
+    return toProfile(updated);
   }
 }

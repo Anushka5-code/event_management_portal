@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Clock from './Clock';
-
+import ThemeToggle from './ThemeToggle';
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -72,6 +72,7 @@ export default function AppLayout() {
       </aside>
 
       <main className="flex-1 min-w-0 p-6">
+        <ThemeToggle />
         <Clock />
         <Outlet />
       </main>

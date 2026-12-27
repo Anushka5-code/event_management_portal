@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../hooks/useAuth';
 import { errorMessage } from '../lib/utils';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../lib/api';
+
 
 export default function Register() {
   const { register } = useAuth();
@@ -10,11 +13,17 @@ export default function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rollNo, setRollNo] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-
+  const [rollNo, setRollNo] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
+  const [year, setYear] = useState('');
+  const departments = useQuery({
+    queryKey: ['signup-departments'],
+    queryFn: async () =>
+      (await api.get<{ id: string; name: string }[]>('/auth/departments')).data,
+  });
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -26,8 +35,11 @@ export default function Register() {
 
     setBusy(true);
     try {
-      await register(name.trim(), email.trim(), password);
-      await register(name.trim(), email.trim(), password, rollNo.trim() || undefined);
+          await register(name.trim(), email.trim(), password, {
+        rollNo: rollNo.trim() || undefined,
+        departmentId: departmentId || undefined,
+        year: year ? Number(year) : undefined,
+      });
       setDone(true);
     } catch (err) {
       if (axios.isAxiosError(err)) {
@@ -119,6 +131,19 @@ export default function Register() {
             className="w-full border rounded px-3 py-2"
           />
         </div>
+                <p className="text-sm font-medium">Student details (faculty can leave these empty)</p>
+        <input placeholder="Roll number" maxLength={20} value={rollNo}
+          onChange={(e) => setRollNo(e.target.value)} className="w-full border rounded px-3 py-2" />
+        <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}
+          className="w-full border rounded px-3 py-2">
+          <option value="">Department</option>
+          {departments.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+        </select>
+        <select value={year} onChange={(e) => setYear(e.target.value)}
+          className="w-full border rounded px-3 py-2">
+          <option value="">Year</option>
+          {[1, 2, 3, 4].map((y) => <option key={y} value={y}>{y}</option>)}
+        </select>
         <button
           type="submit"
           disabled={busy}
