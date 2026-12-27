@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { emptyEventForm, istInputToIso, type EventFormValues } from '../lib/eventForm';
 import DateTimeField from './DateTimeField';
+import PosterInput from './PosterInput';
 
 interface Props {
   initial?: EventFormValues;
@@ -90,6 +91,18 @@ export default function EventForm({
           onChange={(e) => set('description', e.target.value)}
         />
       </div>
+
+      <label className="block text-sm">
+        Rules and details
+        <textarea rows={4} className={field} value={v.rules} onChange={(e) => set('rules', e.target.value)} />
+      </label>
+
+      <label className="block text-sm">
+        Conditions
+        <textarea rows={3} className={field} value={v.conditions} onChange={(e) => set('conditions', e.target.value)} />
+      </label>
+
+      <PosterInput value={v.poster} onChange={(x) => set('poster', x)} />
 
       <div>
         <label className="block text-sm mb-1" htmlFor="venue">Venue</label>

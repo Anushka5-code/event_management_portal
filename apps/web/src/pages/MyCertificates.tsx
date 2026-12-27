@@ -114,9 +114,22 @@ export default function MyCertificates() {
         </div>
       )}
 
-      {q.data?.map((c) => (
-        <CertCard key={c.id} cert={c} />
-      ))}
+           {q.data && q.data.length > 0 &&
+        [
+          { title: 'As a participant', types: ['PARTICIPANT', 'WINNER'] },
+          { title: 'As an organizer or volunteer', types: ['ORGANIZER', 'VOLUNTEER'] },
+        ].map((group) => {
+          const list = q.data.filter((c) => group.types.includes(c.type));
+          return (
+            <section key={group.title} className="space-y-3">
+              <h2 className="font-semibold">{group.title}</h2>
+              {list.length === 0 && <p className="text-sm text-gray-600">None yet.</p>}
+              {list.map((c) => (
+                <CertCard key={c.id} cert={c} />
+              ))}
+            </section>
+          );
+        })}
     </div>
   );
 }

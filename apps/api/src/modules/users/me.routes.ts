@@ -31,3 +31,16 @@ meRouter.get('/points', authenticate, async (req, res, next) => {
     next(err);
   }
 });
+meRouter.get('/approving', authenticate, async (req, res, next) => {
+  try {
+    res.json(
+      await prisma.event.findMany({
+        where: { deletedAt: null, approvals: { some: { approverId: req.user!.id } } },
+        select: { id: true, title: true },
+        orderBy: { startsAt: 'desc' },
+      }),
+    );
+  } catch (err) {
+    next(err);
+  }
+});
