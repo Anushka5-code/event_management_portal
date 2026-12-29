@@ -82,7 +82,7 @@ export class EventsService {
           rules: input.rules,
           conditions: input.conditions,
           poster: input.poster,
-                    teamEvent: input.teamEvent ?? false,
+          teamEvent: input.teamEvent ?? false,
           minTeamSize: input.minTeamSize,
           maxTeamSize: input.maxTeamSize,
           venue: input.venue,

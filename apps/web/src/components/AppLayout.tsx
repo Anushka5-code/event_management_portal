@@ -2,9 +2,19 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Clock from './Clock';
 import ThemeToggle from './ThemeToggle';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../lib/api';
+
+
+
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+    const teams = useQuery({
+    queryKey: ['my-teams', user?.id],
+    queryFn: async () => (await api.get<unknown[]>('/team-registrations/mine')).data,
+    refetchInterval: 30000,
+  });
 
   async function onLogout() {
     await logout();
@@ -37,6 +47,11 @@ export default function AppLayout() {
           <NavLink to="/profile" className={linkClass}>
             My profile
           </NavLink>
+          {!!teams.data?.length && (
+          <NavLink to="/my-team" className={linkClass}>
+           My Team
+          </NavLink>
+          )}
           <NavLink to="/activity" className={linkClass}>
   Activity log
 </NavLink>

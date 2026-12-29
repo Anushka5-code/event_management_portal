@@ -11,6 +11,8 @@ import {
 } from '../lib/utils';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../hooks/useAuth';
+import TeamForm from '../components/TeamForm';
+
 
 type Msg = { kind: 'ok' | 'error'; text: string };
 
@@ -86,6 +88,7 @@ export default function EventDetail() {
   const registrationOpen = ev.status === 'PUBLISHED' && !deadlinePassed;
   const canCancel =
     myReg !== null &&
+        !ev.teamEvent &&
     (ev.status === 'PUBLISHED' || ev.status === 'REGISTRATION_CLOSED') &&
     !started;
 
@@ -227,6 +230,8 @@ export default function EventDetail() {
               </button>
             )}
           </div>
+                  ) : registrationOpen && ev.teamEvent ? (
+          <TeamForm eventId={ev.id} min={ev.minTeamSize ?? 2} max={ev.maxTeamSize ?? 4} />
         ) : registrationOpen ? (
           <button
             onClick={() => {

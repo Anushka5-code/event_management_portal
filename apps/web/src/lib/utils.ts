@@ -30,6 +30,9 @@ export interface EventItem {
 export interface EventDetailData extends EventItem {
   myRole: 'OWNER' | 'COORDINATOR' | 'VOLUNTEER' | null;
   isApprover: boolean;
+  teamEvent: boolean;
+  minTeamSize: number | null;
+  maxTeamSize: number | null;
 }
 
 export interface EventList {
