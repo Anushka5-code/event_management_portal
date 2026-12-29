@@ -15,6 +15,9 @@ const eventFields = {
   feedbackRequired: z.boolean().optional(),
   coordinatorsCanAddVolunteers: z.boolean().optional(),
   coordinatorsCanManageCertificates: z.boolean().optional(),
+  teamEvent: z.boolean().optional(),
+  minTeamSize: z.number().int().min(2).max(20).nullable().optional(),
+  maxTeamSize: z.number().int().min(2).max(20).nullable().optional(),
 };
 
 export const CreateEventSchema = z

@@ -112,6 +112,9 @@ model Event {
   conditions           String?
   poster               String?
   venue                String
+  teamEvent            Boolean @default(false)
+  minTeamSize          Int?
+  maxTeamSize          Int?
   startsAt             DateTime
   endsAt               DateTime
   registrationDeadline DateTime
@@ -286,4 +289,24 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([entity, entityId])
+}
+model Team {
+  id        String       @id @default(cuid())
+  eventId   String
+  name      String
+  leaderId  String
+  createdAt DateTime     @default(now())
+  members   TeamMember[]
+
+  @@unique([eventId, name])
+}
+
+model TeamMember {
+  id     String @id @default(cuid())
+  teamId String
+  userId String
+  status String @default("PENDING")
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
 }

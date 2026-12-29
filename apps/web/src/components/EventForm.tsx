@@ -65,6 +65,12 @@ export default function EventForm({
       setLocalError('Activity points must be a whole number from 0 to 100.');
       return;
     }
+        const min = Number(v.minTeamSize);
+    const max = Number(v.maxTeamSize);
+    if (v.teamEvent && !(Number.isInteger(min) && Number.isInteger(max) && min >= 2 && max >= min && max <= 20)) {
+      setLocalError('Team size must be from 2 to 20, and the maximum cannot be below the minimum.');
+      return;
+    }
     const submitter = (e.nativeEvent as SubmitEvent).submitter;
     onSubmit(v, submitter?.getAttribute('data-approval') === 'yes');
   }
@@ -131,7 +137,24 @@ export default function EventForm({
           <input id="points" type="number" min={0} max={100} className={field} value={v.points} onChange={(e) => set('points', e.target.value)} />
         </div>
       </div>
-
+           <div className="space-y-2 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={v.teamEvent} onChange={(e) => set('teamEvent', e.target.checked)} />
+          This is a team event
+        </label>
+        {v.teamEvent && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              Minimum team size
+              <input type="number" min={2} max={20} className={field} value={v.minTeamSize} onChange={(e) => set('minTeamSize', e.target.value)} />
+            </label>
+            <label className="block">
+              Maximum team size
+              <input type="number" min={2} max={20} className={field} value={v.maxTeamSize} onChange={(e) => set('maxTeamSize', e.target.value)} />
+            </label>
+          </div>
+        )}
+      </div>
       <div className="space-y-2 text-sm">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={v.feedbackRequired} onChange={(e) => set('feedbackRequired', e.target.checked)} />

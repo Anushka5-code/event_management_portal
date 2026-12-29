@@ -24,6 +24,9 @@ export interface EventFormValues {
   feedbackRequired: boolean;
   coordinatorsCanAddVolunteers: boolean;
   coordinatorsCanManageCertificates: boolean;
+  teamEvent: boolean;
+  minTeamSize: string;
+  maxTeamSize: string;
 }
 
 export const emptyEventForm: EventFormValues = {
@@ -41,6 +44,9 @@ export const emptyEventForm: EventFormValues = {
   feedbackRequired: false,
   coordinatorsCanAddVolunteers: false,
   coordinatorsCanManageCertificates: false,
+  teamEvent: false,
+  minTeamSize: '2',
+  maxTeamSize: '4',
 };
 
 export interface EventForForm {
@@ -58,6 +64,9 @@ export interface EventForForm {
   feedbackRequired: boolean;
   coordinatorsCanAddVolunteers?: boolean;
   coordinatorsCanManageCertificates?: boolean;
+  teamEvent?: boolean;
+  minTeamSize?: number | null;
+  maxTeamSize?: number | null;
 }
 
 export function fromEvent(ev: EventForForm): EventFormValues {
@@ -76,6 +85,9 @@ export function fromEvent(ev: EventForForm): EventFormValues {
     feedbackRequired: ev.feedbackRequired,
     coordinatorsCanAddVolunteers: ev.coordinatorsCanAddVolunteers ?? false,
     coordinatorsCanManageCertificates: ev.coordinatorsCanManageCertificates ?? false,
+    teamEvent: ev.teamEvent ?? false,
+    minTeamSize: String(ev.minTeamSize ?? 2),
+    maxTeamSize: String(ev.maxTeamSize ?? 4),
   };
 }
 
@@ -94,6 +106,9 @@ export function toPayload(v: EventFormValues, includeFlags: boolean) {
     capacity: v.capacity.trim() === '' ? null : Number(v.capacity),
     points: v.points.trim() === '' ? 0 : Number(v.points),
     feedbackRequired: v.feedbackRequired,
+    teamEvent: v.teamEvent,
+    minTeamSize: v.teamEvent ? Number(v.minTeamSize) : null,
+    maxTeamSize: v.teamEvent ? Number(v.maxTeamSize) : null,
   };
   return includeFlags
     ? {
