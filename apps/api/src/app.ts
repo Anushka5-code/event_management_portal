@@ -23,6 +23,9 @@ import {
   verifyRouter,
 } from './modules/certificates/certificates.routes';
 import { eventFeedbackRouter } from './modules/feedback/feedback.routes';
+import { teamRegistrationRouter } from './modules/teams/teams.routes';
+
+
 const app = express();
 
 // 1. Security headers
@@ -52,6 +55,7 @@ app.use('/auth', authRateLimiter, authRouter);
 app.use('/me/registrations', myRegistrationsRouter);
 app.use('/me/certificates', myCertificatesRouter);
 app.use('/me/notifications', notificationsRouter);
+app.use('/team-registrations', teamRegistrationRouter);
 app.use('/me', meRouter);
 app.use('/admin', adminRouter);
 app.use('/admin', adminReadRouter);

@@ -22,6 +22,7 @@ export class RegistrationsService {
         throw new Forbidden('You cannot register for this event (an Owner cannot register for their own event)');
       }
       const ev = ctx.event;
+            if (ev.teamEvent) throw new Conflict('This is a team event. Register or cancel as a team.');
       if (ev.status !== EventStatus.PUBLISHED) {
         throw new Conflict('Registration is not open for this event');
       }
@@ -92,6 +93,7 @@ export class RegistrationsService {
         throw new Forbidden('You cannot cancel this registration');
       }
       const ev = ctx.event;
+            if (ev.teamEvent) throw new Conflict('This is a team event. Register or cancel as a team.');
       if (ev.status !== EventStatus.PUBLISHED && ev.status !== EventStatus.REGISTRATION_CLOSED) {
         throw new Conflict('Registrations can only be cancelled while the event is open');
       }
