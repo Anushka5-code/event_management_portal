@@ -34,3 +34,4 @@ eventsRouter.patch('/:id/team/:userId', validate(ChangeTeamRoleSchema), C.teamCh
 export const approvalsRouter = Router();
 approvalsRouter.use(authenticate);
 approvalsRouter.get('/pending', C.pending);
+approvalsRouter.get('/mine', C.approved);

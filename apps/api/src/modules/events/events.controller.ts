@@ -60,6 +60,9 @@ export const EventsController = {
   pending: handle(async (req, res) => {
     res.json(await EventsService.pendingApprovals(uid(req)));
   }),
+    approved: handle(async (req, res) => {
+    res.json(await EventsService.approvedByMe(uid(req)));
+  }),
   teamList: handle(async (req, res) => {
     res.json(await TeamService.list(uid(req), req.params.id));
   }),

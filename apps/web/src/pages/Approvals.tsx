@@ -85,6 +85,39 @@ function ApprovalCard({ item }: { item: Pending }) {
     </div>
   );
 }
+interface Approved {
+  id: string;
+  title: string;
+  venue: string;
+  startsAt: string;
+  status: string;
+}
+
+function ApprovedList() {
+  const q = useQuery({
+    queryKey: ['approved-by-me'],
+    queryFn: async () => (await api.get<Approved[]>('/approvals/mine')).data,
+  });
+
+  return (
+    <div className="space-y-3">
+      <h2 className="text-lg font-semibold">Events I approve</h2>
+      {q.isError && <p className="text-sm text-red-600">{errorMessage(q.error)}</p>}
+      {q.data?.length === 0 && <p className="text-gray-600">No approved events yet.</p>}
+      {q.data?.map((ev) => (
+        <div key={ev.id} className="bg-white rounded-lg shadow p-4">
+          <p className="font-medium">{ev.title}</p>
+          <p className="text-sm text-gray-600">
+            {formatIst(ev.startsAt)} · {ev.venue} · {ev.status.replace(/_/g, ' ').toLowerCase()}
+          </p>
+          <Link to={`/events/${ev.id}/manage`} className="text-sm text-blue-600">
+            Manage event
+          </Link>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Approvals() {
   const q = useQuery({
@@ -108,6 +141,7 @@ export default function Approvals() {
       {q.data?.map((item) => (
         <ApprovalCard key={item.approvalId} item={item} />
       ))}
+            <ApprovedList />
     </div>
   );
 }
