@@ -439,6 +439,22 @@ export class EventsService {
     });
     return rows.map((r) => ({ ...r.event, myRole: r.role }));
   }
+    static async approvedByMe(actorId: string) {
+    const rows = await prisma.eventApproval.findMany({
+      where: {
+        approverId: actorId,
+        decision: ApprovalDecision.APPROVED,
+        event: { deletedAt: null },
+      },
+      select: {
+        event: {
+          select: { id: true, title: true, venue: true, startsAt: true, status: true },
+        },
+      },
+      orderBy: { event: { startsAt: 'desc' } },
+    });
+    return rows.map((r) => r.event);
+  }
 
   static async pendingApprovals(actorId: string) {
     const actor = await loadActor(prisma, actorId);

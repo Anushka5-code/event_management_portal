@@ -20,6 +20,10 @@ export const RegistrationsController = {
   cancel: handle(async (req, res) => {
     res.json(await RegistrationsService.cancel(uid(req), req.params.id));
   }),
+    exportCsv: handle(async (req, res) => {
+    const csv = await RegistrationsService.exportCsv(uid(req), req.params.id);
+    res.type('text/csv').attachment('registrations.csv').send('\uFEFF' + csv);
+  }),
   list: handle(async (req, res) => {
     res.json(await RegistrationsService.list(uid(req), req.params.id));
   }),

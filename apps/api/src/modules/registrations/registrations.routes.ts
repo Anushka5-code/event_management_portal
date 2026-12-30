@@ -8,7 +8,7 @@ registrationsRouter.use(authenticate);
 registrationsRouter.post('/:id/register', C.register);
 registrationsRouter.delete('/:id/register', C.cancel);
 registrationsRouter.get('/:id/registrations', C.list);
-
+registrationsRouter.get('/:id/registrations/export', C.exportCsv);
 // Mounted at /me/registrations
 export const myRegistrationsRouter = Router();
 myRegistrationsRouter.use(authenticate);

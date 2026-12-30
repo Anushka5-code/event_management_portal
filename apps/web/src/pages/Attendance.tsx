@@ -30,7 +30,19 @@ interface AttList {
   count: number;
   items: AttItem[];
 }
-
+async function downloadCsv(eventId: string) {
+  try {
+    const res = await api.get(`/events/${eventId}/registrations/export`, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data as Blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'registrations.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch {
+    window.alert('Could not download the file.');
+  }
+}
 export default function Attendance() {
   const { id = '' } = useParams();
   const qc = useQueryClient();
@@ -81,7 +93,9 @@ export default function Attendance() {
         <h1 className="text-2xl font-semibold">Attendance: {ev.title}</h1>
         <StatusBadge status={ev.status} />
       </div>
-
+      <button onClick={() => downloadCsv(id)} className="text-sm text-blue-600 font-medium">
+        Download CSV
+      </button>
       <div className="bg-white rounded-lg shadow p-6 space-y-3">
         <h2 className="font-semibold">Check-in code</h2>
         {open ? (

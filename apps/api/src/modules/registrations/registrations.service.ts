@@ -185,7 +185,40 @@ export class RegistrationsService {
       items,
     };
   }
+  static async exportCsv(actorId: string, eventId: string) {
+    const actor = await loadActor(prisma, actorId);
+    const ctx = await loadContext(prisma, eventId, actor);
+    if (!canSeeEvent(ctx)) throw new NotFound('Event not found');
+    if (!can(actor, Actions.REGISTRATION_EXPORT, ctx.resource)) {
+      throw new Forbidden('You cannot export the registrations of this event');
+    }
+    const [regs, attendance] = await Promise.all([
+      prisma.registration.findMany({
+        where: { eventId, status: { not: RegistrationStatus.CANCELLED } },
+        include: { user: { select: { name: true, email: true, rollNo: true } } },
+        orderBy: { createdAt: 'asc' },
+      }),
+      prisma.attendance.findMany({ where: { eventId } }),
+    ]);
+    const present = new Set(attendance.map((a) => a.userId));
 
+    // Stops Excel from running a cell as a formula.
+    const cell = (value: string) => {
+      const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const rows = [
+      ['Name', 'Email', 'Roll No', 'Status', 'Present'],
+      ...regs.map((r) => [
+        r.user.name,
+        r.user.email,
+        r.user.rollNo ?? '',
+        r.status,
+        present.has(r.userId) ? 'Yes' : 'No',
+      ]),
+    ];
+    return rows.map((row) => row.map(cell).join(',')).join('\r\n');
+  }
   static async mine(actorId: string) {
     const rows = await prisma.registration.findMany({
       where: { userId: actorId, status: { not: RegistrationStatus.CANCELLED } },
